@@ -1,0 +1,19 @@
+// (c) 2026 KeCl v2.19
+{
+  "name": "kefa-predplatna-auth",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // hodnoty zadané v administraci Cloudflare se při nasazení nepřepíšou
+  "keep_vars": true,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://kladivoun.github.io",
+    // Client ID není tajné; je společné s appkou Summary
+    "GOOGLE_CLIENT_ID": "656672251942-b3pehtevnvvl2gp2tff2dfkh7o29c6b6.apps.googleusercontent.com"
+  },
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }]
+  // V administraci Cloudflare (Settings → Variables and Secrets, typ Secret):
+  // ALLOWED_EMAIL
+}

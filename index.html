@@ -11,12 +11,42 @@
         var h = new Date().getHours();
         document.documentElement.setAttribute('data-theme',
             (h >= 6 && h < 19) ? 'light' : 'dark');
+        /* v2.18: volba designu (nový / původní v2.16) – pamatuje se v localStorage */
+        var d = null;
+        try { d = localStorage.getItem('mpredplatna-design'); } catch (e) {}
+        if (d !== 'classic') document.documentElement.classList.add('nd');
     })();
     </script>
 
     <style>
     /* ═══ PROMĚNNÉ ══════════════════════════════════════════════════ */
+    /* v2.17: nová paleta – teplá neutrální šedá + jeden akcent (petrolejová zelená) */
     :root {
+        --bg:       #F5F5F2; --sf:  #FFFFFF; --sf2: #F0F0EC;
+        --bd:       #E6E5E0; --bd2: #D4D3CC;
+        --t1:       #1B1B19; --t2:  #5C5B56; --t3: #8E8C85;
+        --pri:      #0F7A66; --pbg: #E4F2EE; --phv: #0B6252;
+        --red:      #D14343; --rhv: #B53535;
+        --amb:      #B7791F;
+        --sh:  0 1px 2px rgba(20,20,15,.04);
+        --shm: 0 6px 16px rgba(20,20,15,.07);
+        --shl: 0 18px 40px rgba(20,20,15,.16),0 4px 10px rgba(20,20,15,.06);
+        --r:14px; --rs:9px;
+    }
+    [data-theme="dark"] {
+        --bg:  #121312; --sf:  #1B1C1B; --sf2: #252624;
+        --bd:  #2E2F2D; --bd2: #3C3D3A;
+        --t1:  #EDEDEA; --t2:  #A6A59F; --t3: #75746E;
+        --pri: #3FC4A4; --pbg: rgba(63,196,164,.12); --phv: #5BD3B6;
+        --red: #F07A7A; --rhv: #E25C5C;
+        --amb: #E3A948;
+        --sh:  none;
+        --shm: 0 6px 16px rgba(0,0,0,.35);
+        --shl: 0 18px 40px rgba(0,0,0,.6);
+    }
+
+    /* v2.18: PŮVODNÍ DESIGN (v2.16) – aktivní, když <html> nemá třídu .nd */
+    html:not(.nd) {
         --bg:       #F8FAFC; --sf:  #FFFFFF; --sf2: #F1F5F9;
         --bd:       #E2E8F0; --bd2: #CBD5E1;
         --t1:       #0F172A; --t2:  #475569; --t3: #94A3B8;
@@ -27,7 +57,7 @@
         --shl: 0 10px 25px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.06);
         --r:12px; --rs:8px;
     }
-    [data-theme="dark"] {
+    html:not(.nd)[data-theme="dark"] {
         --bg:  #0F172A; --sf:  #1E293B; --sf2: #273549;
         --bd:  #334155; --bd2: #475569;
         --t1:  #F1F5F9; --t2:  #94A3B8; --t3: #64748B;
@@ -43,8 +73,9 @@
     html { color-scheme: light; }
     [data-theme="dark"] { color-scheme: dark; }
     body {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        font-size: 16px;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 15px; -webkit-font-smoothing: antialiased;
+        font-feature-settings: 'tnum' 1, 'cv11' 1;
         background: var(--bg); color: var(--t1); min-height: 100vh;
         transition: background-color .3s, color .3s;
     }
@@ -137,6 +168,10 @@
     .sync-status-box[data-cls="ok"]      { border-color: #86efac; }
     .sync-status-box[data-cls="error"]   { border-color: #fca5a5; }
     .sync-help { font-size: 12px; color: var(--t3); line-height: 1.55; margin-top: 4px; }
+    /* v2.19: návrhy z mailu */
+    .mail-item { display: flex; gap: 9px; align-items: center; padding: 11px 0; border-top: 1px solid var(--bd); font-size: 14px; color: var(--t2); }
+    .mail-body { flex: 1; min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+    .mail-name { font-weight: 700; color: var(--t1); }
     .sync-gid-show {
         font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         word-break: break-all; background: var(--bg); border: 1px dashed var(--bd);
@@ -442,6 +477,191 @@
     a.plain   { color: inherit; text-decoration: none; }
     a.plain:hover { text-decoration: underline; }
 
+    /* ═══ v2.17 – NOVÝ DESIGN (přepisuje vzhled výše) ═══════════════
+       Ploché karty s jemným okrajem místo stínů, SVG ikony místo emoji,
+       monogramy služeb, segmentové taby, KPI + nadcházející platby. */
+    :where(html.nd) .ic { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -.2em;
+          stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    :where(html.nd) i[data-ic] { display: inline-flex; font-style: normal; }
+
+    /* Hlavička */
+    :where(html.nd) .hdr { box-shadow: none; background: color-mix(in srgb, var(--sf) 88%, transparent);
+           backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); }
+    :where(html.nd) .hdr-in { height: 60px; gap: 14px; }
+    :where(html.nd) .dash-link { flex-direction: row; gap: 6px; padding: 6px 12px 6px 6px; color: var(--t3); }
+    :where(html.nd) .dash-link .ic { width: 18px; height: 18px; }
+    :where(html.nd) .dash-label { font-size: 11px; font-weight: 600; letter-spacing: .04em; color: inherit; }
+    :where(html.nd) .logo { font-size: 17px; font-weight: 650; color: var(--t1); letter-spacing: -.2px; gap: 10px; }
+    :where(html.nd) .logo-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--pri); color: #fff;
+                 display: inline-flex; align-items: center; justify-content: center; }
+    :where(html.nd)[data-theme="dark"] .logo-mark { color: #0E1F1A; }
+    :where(html.nd) .logo-mark .ic { width: 17px; height: 17px; stroke-width: 2.2; }
+    :where(html.nd) .tabs { background: var(--sf2); padding: 3px; border-radius: 11px; gap: 2px; }
+    :where(html.nd) .tab { padding: 6px 16px; font-size: 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 7px; }
+    :where(html.nd) .tab:hover { background: transparent; color: var(--t1); }
+    :where(html.nd) .tab.on { background: var(--sf); color: var(--t1); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    :where(html.nd)[data-theme="dark"] .tab.on { background: var(--bd2); }
+    :where(html.nd) .tab-ic { display: none; }
+    :where(html.nd) .sync-btn { width: 34px; height: 34px; background: transparent; }
+    :where(html.nd) .sync-btn .ic { width: 17px; height: 17px; }
+    :where(html.nd) .theme-toggle { background: transparent; padding: 7px 13px; }
+
+    /* Tlačítka */
+    :where(html.nd) .btn { font-size: 14px; font-weight: 550; padding: 8px 14px; border-radius: var(--rs); gap: 7px; }
+    :where(html.nd) .btn .ic { width: 16px; height: 16px; }
+    :where(html.nd) .btn-sec { background: var(--sf); color: var(--t1); border: 1px solid var(--bd); }
+    :where(html.nd) .btn-sec:hover { background: var(--sf2); border-color: var(--bd2); }
+    :where(html.nd)[data-theme="dark"] .btn-pri { color: #0E1F1A; }
+    :where(html.nd) .btn-ghost { background: transparent; border: 1px solid transparent; color: var(--t3); padding: 6px; border-radius: 8px; }
+    :where(html.nd) .btn-ghost:hover { background: var(--sf2); color: var(--t1); }
+    :where(html.nd) .btn-ghost.danger:hover { color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
+
+    /* Karty – okraj místo stínu */
+    :where(html.nd) .mo-card, :where(html.nd) .chart-card, :where(html.nd) .subs-tbl, :where(html.nd) .det-card, :where(html.nd) .det-tots, :where(html.nd) .hist-card, :where(html.nd) .todo-item, :where(html.nd) .todo-export-card {
+        box-shadow: none; border: 1px solid var(--bd);
+    }
+    :where(html.nd) .todo-item:hover { box-shadow: none; border-color: var(--bd2); }
+    :where(html.nd) .modal { border: 1px solid var(--bd); border-radius: 18px; }
+    :where(html.nd) .modal-ttl { font-size: 19px; font-weight: 650; }
+    :where(html.nd) .sec-title { font-size: 22px; font-weight: 650; letter-spacing: -.3px; }
+
+    /* Monogramy služeb */
+    :where(html.nd) .mono { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 15px; font-weight: 650; letter-spacing: -.2px;
+            background: hsl(var(--h) 55% 93%); color: hsl(var(--h) 50% 30%); }
+    :where(html.nd)[data-theme="dark"] .mono { background: hsl(var(--h) 30% 21%); color: hsl(var(--h) 65% 78%); }
+    :where(html.nd) .mono-lg { width: 42px; height: 42px; border-radius: 12px; font-size: 18px; }
+    :where(html.nd) .mono-sm { width: 26px; height: 26px; border-radius: 8px; font-size: 12px; }
+    :where(html.nd) .mdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: hsl(var(--h) 55% 50%); }
+    :where(html.nd)[data-theme="dark"] .mdot { background: hsl(var(--h) 55% 62%); }
+
+    /* Přehled – hlavička roku */
+    :where(html.nd) .yr-lbl { font-size: 24px; font-weight: 650; min-width: 64px; letter-spacing: -.3px; }
+    :where(html.nd) .yr-btn { width: 32px; height: 32px; background: transparent; border-color: var(--bd); }
+    :where(html.nd) .yr-btn .ic { width: 16px; height: 16px; }
+    :where(html.nd) .yr-totals { display: none; }
+    :where(html.nd) .rates-info { margin-bottom: 12px; }
+
+    /* KPI karty */
+    :where(html.nd) .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 14px; }
+    :where(html.nd) .kpi { background: var(--sf); border: 1px solid var(--bd); border-radius: var(--r); padding: 16px 18px; min-width: 0; }
+    :where(html.nd) .kpi-lbl { font-size: 13px; color: var(--t2); display: flex; align-items: center; gap: 7px; }
+    :where(html.nd) .kpi-lbl .ic { width: 15px; height: 15px; color: var(--t3); }
+    :where(html.nd) .kpi-val { font-size: 26px; font-weight: 650; letter-spacing: -.5px; margin-top: 6px; color: var(--t1);
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :where(html.nd) .kpi-sub { font-size: 12.5px; color: var(--t3); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :where(html.nd) .kpi.accent { background: var(--pri); border-color: var(--pri); }
+    :where(html.nd) .kpi.accent .kpi-lbl, :where(html.nd) .kpi.accent .kpi-lbl .ic, :where(html.nd) .kpi.accent .kpi-sub { color: rgba(255,255,255,.78); }
+    :where(html.nd) .kpi.accent .kpi-val { color: #fff; }
+    :where(html.nd)[data-theme="dark"] .kpi.accent { background: color-mix(in srgb, var(--pri) 18%, var(--sf)); border-color: color-mix(in srgb, var(--pri) 45%, transparent); }
+    :where(html.nd)[data-theme="dark"] .kpi.accent .kpi-lbl, :where(html.nd)[data-theme="dark"] .kpi.accent .kpi-lbl .ic, :where(html.nd)[data-theme="dark"] .kpi.accent .kpi-sub { color: color-mix(in srgb, var(--pri) 70%, var(--t1)); }
+    :where(html.nd)[data-theme="dark"] .kpi.accent .kpi-val { color: var(--t1); }
+
+    /* Nadcházející platby + graf vedle sebe */
+    :where(html.nd) .ov-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap: 14px; margin-bottom: 14px; }
+    :where(html.nd) .up-card { background: var(--sf); border: 1px solid var(--bd); border-radius: var(--r); padding: 16px 18px; display: flex; flex-direction: column; }
+    :where(html.nd) .up-list { display: flex; flex-direction: column; flex: 1; }
+    :where(html.nd) .up-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--bd); }
+    :where(html.nd) .up-row:first-child { border-top: none; }
+    :where(html.nd) .up-info { flex: 1; min-width: 0; }
+    :where(html.nd) .up-name { font-size: 14.5px; font-weight: 550; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :where(html.nd) .up-when { font-size: 12.5px; color: var(--t3); margin-top: 1px; }
+    :where(html.nd) .up-when b { color: var(--pri); font-weight: 600; }
+    :where(html.nd) .up-amt { text-align: right; white-space: nowrap; }
+    :where(html.nd) .up-amt-main { font-size: 14.5px; font-weight: 600; color: var(--t1); }
+    :where(html.nd) .up-amt-sub { font-size: 12px; color: var(--t3); }
+    :where(html.nd) .up-foot { margin-top: auto !important; display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; padding-top: 10px;
+               border-top: 1px dashed var(--bd2); font-size: 13px; color: var(--t2); }
+    :where(html.nd) .up-foot strong { font-size: 15px; color: var(--t1); font-weight: 650; }
+    :where(html.nd) .up-empty { color: var(--t3); font-size: 14px; padding: 18px 0; text-align: center; }
+    :where(html.nd) .chart-ttl { font-size: 15px; font-weight: 650; }
+    :where(html.nd) .chart-avg-lbl { font-size: 13px; font-weight: 600; color: var(--t2); }
+    :where(html.nd) .ov-charts { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    :where(html.nd) .ov-charts .chart-card { flex: 1; padding: 14px 16px 10px; }
+    :where(html.nd) .sec-lbl { font-size: 13px; font-weight: 600; color: var(--t2); margin: 22px 2px 10px; display: flex; align-items: center; gap: 8px; }
+
+    /* Mřížka měsíců – kompaktní */
+    :where(html.nd) .mo-grid { grid-template-columns: repeat(6, minmax(0,1fr)); gap: 10px; }
+    @media (max-width: 1200px) { :where(html.nd) .mo-grid { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+    @media (max-width: 860px)  { :where(html.nd) .mo-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+    @media (max-width: 560px)  { :where(html.nd) .mo-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    :where(html.nd) .mo-card { min-height: 0; padding: 12px 13px; border-width: 1px; }
+    :where(html.nd) .mo-card:hover { transform: none; box-shadow: none; border-color: var(--bd2); background: var(--sf2); }
+    :where(html.nd) .mo-card.cur { border-color: var(--pri); background: var(--sf); box-shadow: 0 0 0 1px var(--pri) inset; }
+    :where(html.nd) .mo-card.past { opacity: .62; }
+    :where(html.nd) .mo-card.dim { opacity: .4; }
+    :where(html.nd) .mo-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+    :where(html.nd) .mo-name { font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; margin: 0; padding: 0; border: none; text-align: left; color: var(--t2); }
+    :where(html.nd) .mo-card.cur .mo-name { color: var(--pri); }
+    :where(html.nd) .mo-sum { font-size: 15px; font-weight: 650; color: var(--t1); white-space: nowrap; }
+    :where(html.nd) .mo-items { gap: 4px; margin: 0; }
+    :where(html.nd) .mo-item { font-size: 12.5px; gap: 7px; justify-content: flex-start; }
+    :where(html.nd) .mo-iname { color: var(--t2); }
+    :where(html.nd) .mo-ipr { font-weight: 500; color: var(--t3); }
+    :where(html.nd) .mo-more { font-size: 11.5px; margin-top: 4px; }
+    :where(html.nd) .mo-empty { font-size: 12.5px; margin-top: 0; }
+
+    /* Tabulka předplatných */
+    :where(html.nd) .subs-grid { grid-template-columns: 38px minmax(0,1fr) 92px 118px 108px 100px 100px 84px 84px 76px; padding: 0 18px; }
+    :where(html.nd) .subs-hdr { border-bottom: 1px solid var(--bd); background: var(--sf2); padding-top: 10px; padding-bottom: 10px; }
+    :where(html.nd) .subs-th { font-size: 11.5px; font-weight: 600; color: var(--t3); letter-spacing: .05em; }
+    :where(html.nd) .subs-row { padding-top: 11px; padding-bottom: 11px; }
+    :where(html.nd) .subs-row:hover { background: color-mix(in srgb, var(--sf2) 60%, transparent); }
+    :where(html.nd) .subs-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    :where(html.nd) .subs-name > a.plain, :where(html.nd) .subs-name > .nm-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    :where(html.nd) .subs-day, :where(html.nd) .subs-orig { font-size: 13.5px; }
+    :where(html.nd) .subs-czk { font-size: 14.5px; font-weight: 650; color: var(--t1); }
+    :where(html.nd) .subs-yr, :where(html.nd) .subs-date { font-size: 13px; }
+    :where(html.nd) .subs-acts { gap: 2px; opacity: 0; transition: opacity .12s; }
+    :where(html.nd) .subs-row:hover .subs-acts, :where(html.nd) .subs-row:focus-within .subs-acts { opacity: 1; }
+    @media (hover: none) { :where(html.nd) .subs-acts { opacity: 1; } }
+    :where(html.nd) .tag { font-size: 11.5px !important; font-weight: 600; text-transform: none; letter-spacing: 0; border-radius: 6px; padding: 3px 8px; }
+    :where(html.nd) .tag-m { background: var(--sf2); color: var(--t2); }
+    :where(html.nd) .tag-y { background: var(--pbg); color: var(--pri); }
+    :where(html.nd)[data-theme="dark"] .tag-m { background: var(--sf2); color: var(--t2); }
+    :where(html.nd)[data-theme="dark"] .tag-y { background: var(--pbg); color: var(--pri); }
+    :where(html.nd) .subs-row .tag { display: inline-block; width: auto; }
+    :where(html.nd) .subs-freq { text-align: center; }
+    :where(html.nd) .hist-ico { opacity: .45; font-size: inherit; margin-left: 0; color: var(--t3); display: inline-flex; }
+    :where(html.nd) .hist-ico:hover { opacity: 1; color: var(--pri); }
+    :where(html.nd) .hist-ico .ic { width: 15px; height: 15px; }
+    :where(html.nd) .pc-flag { display: inline-flex; color: var(--amb); }
+    :where(html.nd) .pc-flag .ic { width: 15px; height: 15px; }
+    :where(html.nd) .ext-ic { font-size: 10px; opacity: .45; margin-left: 3px; }
+    :where(html.nd) .fg-icon { display: none; }
+    :where(html.nd) .row2.name-row { grid-template-columns: 1fr; }
+
+    /* Měsíční detail */
+    :where(html.nd) .det-card { padding: 13px 16px; }
+    :where(html.nd) .det-name { font-size: 15.5px; }
+    :where(html.nd) .det-meta { font-size: 13px; }
+    :where(html.nd) .det-p-orig { font-size: 17px; font-weight: 650; color: var(--t1); }
+    :where(html.nd) .det-title { font-size: 21px; font-weight: 650; }
+    :where(html.nd) .tot-val { font-size: 21px; font-weight: 650; color: var(--t1); }
+    :where(html.nd) .yr-badge strong, :where(html.nd) .hist-now { color: var(--pri); }
+
+    /* Prázdný stav */
+    :where(html.nd) .empty-ico { color: var(--t3); }
+    :where(html.nd) .empty-ico .ic { width: 44px; height: 44px; stroke-width: 1.4; }
+
+    @media (max-width: 1100px) {
+        :where(html.nd) .kpi-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        :where(html.nd) .ov-row { grid-template-columns: 1fr; }
+    }
+
+    /* ═══ v2.18 – PŘEPÍNÁNÍ DESIGNU ════════════════════════════════ */
+    html.nd .only-cl, html:not(.nd) .only-nd { display: none !important; }
+    html.nd .only-nd { display: inline-flex; align-items: center; }
+    html:not(.nd) body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                         font-size: 16px; -webkit-font-smoothing: auto; font-feature-settings: normal; }
+    html:not(.nd) .tab-ic, html:not(.nd) #ov-kpi, html:not(.nd) .up-card, html:not(.nd) .sec-lbl { display: none; }
+    html:not(.nd) .ov-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    @media (max-width: 800px) { html:not(.nd) .ov-charts { grid-template-columns: 1fr; } }
+    html:not(.nd) .name-grid { grid-template-columns: 1fr 72px !important; }
+    .design-btn { font-size: 15px; }
+    .design-btn .ic { width: 17px; height: 17px; }
+
     /* ═══ RESPONZIVITA – tabulka předplatných ══════════════════════
        Na užších oknech (tablet) povolíme vodorovný posun místo ořezu,
        aby se neztratil poslední sloupec s akcemi. */
@@ -520,6 +740,54 @@
         .logo { font-size: 17px; }
         .tab { padding: 8px 4px; font-size: 14px; }
     }
+
+    /* ═══ v2.17 – MOBIL: spodní lišta s taby, kompaktní karty ═══════ */
+    @media (max-width: 700px) {
+        /* backdrop-filter by z hlavičky udělal kontejner pro fixed lištu → na mobilu vypnout */
+        :where(html.nd) .hdr { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--sf); }
+        :where(html.nd) .hdr-in { flex-wrap: nowrap; height: 56px; padding: 0; gap: 8px; }
+        :where(html.nd) .logo { font-size: 16px; gap: 8px; min-width: 0; }
+        :where(html.nd) .logo-mark { width: 28px; height: 28px; }
+        :where(html.nd) .dash-link { padding: 6px; border-right: none; }
+        :where(html.nd) .theme-toggle-hint { display: none; }
+        :where(html.nd) .theme-toggle { padding: 7px 11px; }
+        :where(html.nd) .tabs {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; order: 0; width: auto;
+            display: flex; gap: 4px; border-radius: 0; margin: 0;
+            background: color-mix(in srgb, var(--sf) 92%, transparent);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid var(--bd);
+            padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+        }
+        :where(html.nd) .tab { flex: 1; flex-direction: column; gap: 3px; padding: 6px 4px; font-size: 11.5px; font-weight: 550; border-radius: 10px; }
+        :where(html.nd) .tab.on { background: var(--pbg); color: var(--pri); box-shadow: none; }
+        :where(html.nd)[data-theme="dark"] .tab.on { background: var(--pbg); }
+        :where(html.nd) .tab-ic { display: inline-flex; }
+        :where(html.nd) .tab-ic .ic { width: 21px; height: 21px; }
+        :where(html.nd) .main { padding: 16px 12px 96px; }
+        :where(html.nd) .toast { bottom: 84px; left: 12px; right: 12px; text-align: center; }
+
+        :where(html.nd) .kpi-row { gap: 10px; }
+        :where(html.nd) .kpi { padding: 13px 14px; }
+        :where(html.nd) .kpi-val { font-size: 21px; }
+        :where(html.nd) .yr-lbl { font-size: 22px; }
+
+        /* Karty předplatných */
+        :where(html.nd) .subs-row.subs-grid { gap: 4px 10px; padding: 13px 14px; }
+        :where(html.nd) .subs-row .sub-ico { order: 0; }
+        :where(html.nd) .subs-row .subs-name { order: 1; flex: 1 1 calc(100% - 150px); font-size: 16px; white-space: nowrap; }
+        :where(html.nd) .subs-row .subs-acts { order: 2; opacity: 1; }
+        :where(html.nd) .subs-row .subs-freq { order: 3; flex: 0 0 auto; }
+        :where(html.nd) .subs-row .subs-day, :where(html.nd) .subs-row .subs-orig, :where(html.nd) .subs-row .subs-czk, :where(html.nd) .subs-row .subs-yr, :where(html.nd) .subs-row .subs-date {
+            background: transparent; padding: 2px 0; font-size: 12.5px; color: var(--t2);
+        }
+        :where(html.nd) .subs-row .subs-czk { color: var(--t1); font-weight: 650; }
+        :where(html.nd) .subs-row [data-l]::before { font-weight: 500; }
+        :where(html.nd) .subs-row .subs-day::after, :where(html.nd) .subs-row .subs-orig::after, :where(html.nd) .subs-row .subs-czk::after, :where(html.nd) .subs-row .subs-yr::after {
+            content: '·'; margin-left: 10px; color: var(--bd2);
+        }
+        :where(html.nd) .mo-card { padding: 11px; }
+    }
     </style>
 </head>
 <body>
@@ -530,21 +798,24 @@
         <a class="dash-link"
            href="file:///Users/ktg/Claude_workspace/projects/Aplikace%20-%20Kefuv%20dashboard/kefuv_dashboard_index.html"
            title="Kefuv Dashboard">
-            <span class="dash-icon">📊</span>
+            <span class="only-nd"><i data-ic="grid"></i></span><span class="dash-icon only-cl">📊</span>
             <span class="dash-label">Dashboard</span>
         </a>
-        <div class="logo"><span class="logo-icon">💸</span> Moje Předplatná</div>
+        <div class="logo"><span class="logo-mark only-nd"><i data-ic="repeat"></i></span><span class="logo-icon only-cl">💸</span> <span class="only-nd">Moje předplatná</span><span class="only-cl">Moje Předplatná</span></div>
         <nav class="tabs">
-            <button class="tab on" onclick="switchTab('cal',this)">Přehled</button>
-            <button class="tab"    onclick="switchTab('subs',this)">Předplatná</button>
-            <button class="tab"    onclick="switchTab('todo',this)">TO-DO</button>
+            <button class="tab on" onclick="switchTab('cal',this)"><span class="tab-ic"><i data-ic="overview"></i></span>Přehled</button>
+            <button class="tab"    onclick="switchTab('subs',this)"><span class="tab-ic"><i data-ic="list"></i></span>Předplatná</button>
+            <button class="tab"    onclick="switchTab('todo',this)"><span class="tab-ic"><i data-ic="todo"></i></span><span class="only-nd">To-do</span><span class="only-cl">TO-DO</span></button>
         </nav>
         <div class="hdr-right">
             <span id="app-ver" style="font-size:12px;color:var(--t3);white-space:nowrap">© 2026 KeCl</span>
+            <button class="sync-btn design-btn" id="designBtn" type="button"
+                    onclick="toggleDesign()" aria-label="Přepnout design"
+                    title="Přepnout na původní design"></button>
             <button class="sync-btn" id="syncBtn" type="button" data-state="off"
                     onclick="openSyncModal()" aria-label="Synchronizace dat"
                     title="Synchronizace dat (cloud)">
-                <span id="syncIcon" aria-hidden="true">☁</span>
+                <span id="syncIcon" aria-hidden="true"><i data-ic="cloud"></i></span>
             </button>
             <button
                 class="theme-toggle"
@@ -569,38 +840,50 @@
         <div id="annual" class="annual">
             <div class="cal-hdr">
                 <div class="yr-nav">
-                    <button class="yr-btn" onclick="chgYear(-1)">‹</button>
+                    <button class="yr-btn" onclick="chgYear(-1)" aria-label="Předchozí rok"><span class="only-nd"><i data-ic="chevL"></i></span><span class="only-cl">‹</span></button>
                     <span class="yr-lbl" id="yr-lbl">2026</span>
-                    <button class="yr-btn" onclick="chgYear(1)">›</button>
+                    <button class="yr-btn" onclick="chgYear(1)" aria-label="Další rok"><span class="only-nd"><i data-ic="chevR"></i></span><span class="only-cl">›</span></button>
                 </div>
                 <div id="yr-totals" class="yr-totals"></div>
             </div>
             <div id="rates-info" class="rates-info"></div>
-            <div id="mo-grid" class="mo-grid"></div>
-            <div class="charts-row">
-                <div class="chart-card">
+            <!-- v2.17: KPI + nadcházející platby -->
+            <div id="ov-kpi" class="kpi-row"></div>
+            <div class="ov-row">
+                <div class="up-card">
                     <div class="chart-hdr">
-                        <span class="chart-ttl" id="chart-ttl">Platby po měsících</span>
-                        <span id="chart-avg" class="chart-avg-lbl"></span>
+                        <span class="chart-ttl">Nadcházející platby</span>
+                        <span class="chart-avg-lbl">30 dní</span>
                     </div>
-                    <div id="chart-area"></div>
+                    <div id="ov-upcoming" class="up-list"></div>
                 </div>
-                <div class="chart-card">
-                    <div class="chart-hdr">
-                        <span class="chart-ttl" id="chart-yr-ttl">Platby po letech</span>
-                        <span id="chart-yr-avg" class="chart-avg-lbl"></span>
+                <div class="ov-charts">
+                    <div class="chart-card">
+                        <div class="chart-hdr">
+                            <span class="chart-ttl" id="chart-ttl">Platby po měsících</span>
+                            <span id="chart-avg" class="chart-avg-lbl"></span>
+                        </div>
+                        <div id="chart-area"></div>
                     </div>
-                    <div id="chart-yr-area"></div>
+                    <div class="chart-card">
+                        <div class="chart-hdr">
+                            <span class="chart-ttl" id="chart-yr-ttl">Platby po letech</span>
+                            <span id="chart-yr-avg" class="chart-avg-lbl"></span>
+                        </div>
+                        <div id="chart-yr-area"></div>
+                    </div>
                 </div>
             </div>
+            <div class="sec-lbl"><i data-ic="calendar"></i>Měsíce – klikni pro detail</div>
+            <div id="mo-grid" class="mo-grid"></div>
         </div>
         <div id="mo-det" class="mo-det">
             <div class="det-hdr">
-                <button class="back-btn" onclick="closeDet()">← Zpět na přehled</button>
+                <button class="back-btn" onclick="closeDet()"><span class="only-nd"><i data-ic="chevL"></i></span><span class="only-cl">←</span> Zpět na přehled</button>
                 <div class="det-nav">
-                    <button class="yr-btn" onclick="chgDetMonth(-1)">‹</button>
+                    <button class="yr-btn" onclick="chgDetMonth(-1)" aria-label="Předchozí měsíc"><span class="only-nd"><i data-ic="chevL"></i></span><span class="only-cl">‹</span></button>
                     <div class="det-title" id="det-title"></div>
-                    <button class="yr-btn" onclick="chgDetMonth(1)">›</button>
+                    <button class="yr-btn" onclick="chgDetMonth(1)" aria-label="Další měsíc"><span class="only-nd"><i data-ic="chevR"></i></span><span class="only-cl">›</span></button>
                 </div>
                 <div style="width:110px"></div>
             </div>
@@ -618,9 +901,10 @@
             <div class="sec-hdr">
                 <h1 class="sec-title">Moje předplatná</h1>
                 <div class="sec-acts">
-                    <button class="btn btn-sec btn-s" onclick="exportData()" title="Exportovat do JSON">⬇ Export</button>
-                    <button class="btn btn-sec btn-s" onclick="importData()" title="Importovat z JSON">⬆ Import</button>
-                    <button class="btn btn-pri" onclick="openAdd()">＋ Přidat</button>
+                    <button class="btn btn-sec btn-s" onclick="openMail()" title="Navrhnout předplatná z mailů"><span class="only-nd"><i data-ic="mail"></i></span><span class="only-cl">✉&nbsp;</span>Z mailu</button>
+                    <button class="btn btn-sec btn-s" onclick="exportData()" title="Exportovat do JSON"><span class="only-nd"><i data-ic="download"></i></span><span class="only-cl">⬇&nbsp;</span>Export</button>
+                    <button class="btn btn-sec btn-s" onclick="importData()" title="Importovat z JSON"><span class="only-nd"><i data-ic="upload"></i></span><span class="only-cl">⬆&nbsp;</span>Import</button>
+                    <button class="btn btn-pri" onclick="openAdd()"><span class="only-nd"><i data-ic="plus"></i></span><span class="only-cl">＋&nbsp;</span>Přidat</button>
                 </div>
             </div>
             <div id="rates-info-subs" class="subs-rates"></div>
@@ -629,7 +913,7 @@
         <!-- Historie předplatného -->
         <div id="hist-panel" class="hist-panel">
             <div class="hist-panel-hdr">
-                <button class="back-btn" onclick="closeHistory()">← Zpět na předplatná</button>
+                <button class="back-btn" onclick="closeHistory()"><span class="only-nd"><i data-ic="chevL"></i></span><span class="only-cl">←</span> Zpět na předplatná</button>
                 <span class="hist-sub-title" id="hist-title"></span>
             </div>
             <div class="hist-card">
@@ -671,14 +955,14 @@
         <div class="sec-hdr">
             <h1 class="sec-title">Backlog & nápady</h1>
             <div class="sec-acts">
-                <button id="todo-export-btn" class="btn btn-sec btn-s" onclick="openTodoExport()" disabled>📋 Export vybraných</button>
+                <button id="todo-export-btn" class="btn btn-sec btn-s" onclick="openTodoExport()" disabled><span class="only-nd"><i data-ic="clipboard"></i></span><span class="only-cl">📋&nbsp;</span>Export vybraných</button>
             </div>
         </div>
         <div class="todo-add">
             <input type="text" class="fi" id="todo-inp"
                    placeholder="Nový nápad nebo úprava…"
                    onkeydown="if(event.key==='Enter')addTodo()">
-            <button class="btn btn-pri" onclick="addTodo()">＋ Přidat</button>
+            <button class="btn btn-pri" onclick="addTodo()"><span class="only-nd"><i data-ic="plus"></i></span><span class="only-cl">＋&nbsp;</span>Přidat</button>
         </div>
         <div id="todo-export-panel" class="todo-export-card" style="display:none">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
@@ -699,12 +983,28 @@
 
 </main>
 
-<!-- ══ MODÁL: Synchronizace (Cloud / GitHub Gist) ═══════════════ -->
+<!-- ══ MODÁL: Synchronizace (Google přihlášení, dříve GitHub Gist) ═ -->
 <div id="syncModal" class="overlay" onclick="if(event.target===this)closeSyncModal()">
     <div class="modal" style="max-width:520px">
-        <div class="modal-ttl">☁ Synchronizace dat</div>
+        <div class="modal-ttl"><span class="only-cl">☁&nbsp;</span>Synchronizace dat</div>
         <div id="sync-status-box" class="sync-status-box" data-cls="off">Načítám stav…</div>
-        <div class="form">
+        <div id="sync-out">
+            <p class="sync-help" style="font-size:13px;margin-bottom:12px">Data v cloudu vydá služba jen tvému Google účtu. Přihlášení na tomto zařízení platí 30 dní.</p>
+            <div id="google-btn"></div>
+        </div>
+        <p id="sync-file" class="sync-help" style="font-size:13px">Google přihlášení funguje jen ve webové verzi: <a href="https://kladivoun.github.io/predplatna/" target="_blank" rel="noopener">kladivoun.github.io/predplatna</a>.</p>
+        <div id="sync-in">
+            <div style="display:flex;gap:9px;flex-wrap:wrap">
+                <button class="btn btn-pri btn-s" onclick="svcSync().then(()=>showToast('✓ Synchronizováno'),e=>showToast('❌ '+e.message))">⟳ Synchronizovat teď</button>
+                <button class="btn btn-sec btn-s" onclick="svcLogout()">Odhlásit</button>
+                <button class="btn btn-sec btn-s" onclick="svcLogout({wipe:true})">Odhlásit a odstranit data odsud</button>
+                <button class="btn btn-sec btn-s" onclick="svcLogout({everywhere:true})">Odhlásit všude</button>
+            </div>
+            <p id="sync-revoke" class="sync-help" style="display:none">Starý GitHub token už appka nepoužívá a z tohoto prohlížeče ho odstranila. Zruš ho i na <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">GitHubu</a>, až se přihlásíš na všech zařízeních. Původní Gist zůstává jako záloha.</p>
+        </div>
+        <details id="sync-legacy" style="margin-top:16px">
+        <summary style="cursor:pointer;font-size:13px;color:var(--t2)">Původní způsob s GitHub tokenem</summary>
+        <div class="form" style="margin-top:12px">
             <div class="fg">
                 <label>GitHub token <span class="req">*</span></label>
                 <input id="sync-token" class="fi" type="password" placeholder="ghp_… nebo github_pat_…"
@@ -727,9 +1027,36 @@
                 <button class="btn btn-sec btn-s" onclick="syncDisconnect()">⏏ Odpojit</button>
             </div>
         </div>
+        </details>
         <div class="modal-ft">
             <button class="btn btn-sec" onclick="closeSyncModal()">Zavřít</button>
         </div>
+    </div>
+</div>
+
+<!-- ══ MODÁL: Návrhy z mailu ════════════════════════════════════ -->
+<div id="mailModal" class="overlay" onclick="if(event.target===this)closeMail()">
+    <div class="modal" style="max-width:600px">
+        <div class="modal-ttl"><span class="only-cl">✉&nbsp;</span>Návrhy z mailu</div>
+        <div class="form">
+            <div id="mail-web" class="fg">
+                <button id="mail-gmail-btn" class="btn btn-pri" type="button" onclick="scanGmail()" style="align-self:flex-start">Prohledat Gmail</button>
+                <span class="sync-help">Jen čtení. Maily se vyhodnotí v tomto prohlížeči a nikam se neposílají.</span>
+            </div>
+            <p id="mail-file" class="sync-help" style="font-size:13px">Prohledání Gmailu funguje jen ve webové verzi: <a href="https://kladivoun.github.io/predplatna/" target="_blank" rel="noopener">kladivoun.github.io/predplatna</a>.</p>
+            <div class="fg">
+                <label for="mail-text">Nebo vlož text účtenky z jiné schránky</label>
+                <textarea id="mail-text" class="fi" rows="4" style="resize:vertical" placeholder="Zkopíruj celý mail, ideálně i s řádky Od, Předmět a Datum"></textarea>
+                <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:8px">
+                    <button class="btn btn-sec btn-s" type="button" onclick="readPastedMail()">Navrhnout z textu</button>
+                    <button class="btn btn-sec btn-s" type="button" onclick="document.getElementById('mail-inp').click()">Vybrat soubory .eml</button>
+                    <input id="mail-inp" type="file" accept=".eml,.txt,.html,.htm" multiple style="display:none" onchange="readMailFiles(this)">
+                </div>
+            </div>
+        </div>
+        <p id="mail-status" class="sync-help" style="font-size:13px;margin:14px 0 6px" role="status"></p>
+        <div id="mail-list"></div>
+        <div class="modal-ft"><button class="btn btn-sec" onclick="closeMail()">Zavřít</button></div>
     </div>
 </div>
 
@@ -740,13 +1067,13 @@
         <form id="frm" onsubmit="saveSub(event)" class="form">
             <input type="hidden" id="f-id">
 
-            <div style="display:grid;grid-template-columns:1fr 72px;gap:10px;align-items:start">
+            <div class="name-grid" style="display:grid;grid-template-columns:1fr;gap:10px;align-items:start">
                 <div class="fg">
                     <label>Název <span class="req">*</span></label>
                     <input type="text" class="fi" id="f-name" required placeholder="např. Netflix"
                            oninput="onNameInput()">
                 </div>
-                <div class="fg">
+                <div class="fg fg-icon">
                     <label title="Vlož libovolný emoji">Ikona</label>
                     <input type="text" class="fi fi-emoji" id="f-icon"
                            placeholder="🎬" title="Vlož emoji (nebo nech prázdné = auto)">
@@ -851,18 +1178,98 @@
 <!-- ══ JAVASCRIPT ════════════════════════════════════════════════ -->
 <script>
 /* ─── Konstanty ────────────────────────────────────────────────── */
-const APP_VERSION = 'v2.16';
+const APP_VERSION = 'v2.19';
 const SKEY  = 'mpredplatna-data';           // stabilní klíč – nikdy neměnit
 const TDOKEY = 'mpredplatna-todos';          // TO-DO list
-const PERIOD_COLORS = ['#6366f1','#f59e0b','#10b981','#ef4444','#8b5cf6','#f97316','#06b6d4'];
+const PERIOD_COLORS = ['#14907A','#f59e0b','#10b981','#ef4444','#8b5cf6','#f97316','#06b6d4'];
 const OLD_KEYS = ['moje-predplatna-v1', 'mpredplatna-subs-v1']; // migrace
 const RKEY  = 'mpredplatna-rates';
 const RMAX  = 3_600_000;
 
 const MOS = ['Leden','Únor','Březen','Duben','Květen','Červen',
              'Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
-const MES = ['🎉','❄️','🌱','🌸','☀️','🌊','🏖️','🍦','🍂','🎃','🍁','🎄'];
+const MES = ['🎉','❄️','🌱','🌸','☀️','🌊','🏖️','🍦','🍂','🎃','🍁','🎄']; // od v2.18 jen v původním designu
+const MOS_SH = ['led','úno','bře','dub','kvě','čvn','čvc','srp','zář','říj','lis','pro'];
 const SYM = { CZK:'Kč', EUR:'€', USD:'$', GBP:'£', CHF:'Fr' };
+
+/* ─── v2.17: SVG ikony (styl Lucide) ───────────────────────────── */
+const ICONS = {
+    grid:     '<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>',
+    repeat:   '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    overview: '<rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/>',
+    list:     '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
+    todo:     '<path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    cloud:    '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+    refresh:  '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    alert:    '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    chevL:    '<path d="m15 18-6-6 6-6"/>',
+    chevR:    '<path d="m9 18 6-6-6-6"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    upload:   '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+    plus:     '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    edit:     '<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',
+    trash:    '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    chart:    '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    trend:    '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+    calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    clipboard:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    wallet:   '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    layers:   '<path d="m12.83 2.18 8.58 3.91a1 1 0 0 1 0 1.83l-8.58 3.9a2 2 0 0 1-1.66 0L2.6 7.92a1 1 0 0 1 0-1.83l8.58-3.9a2 2 0 0 1 1.66 0Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    clock:    '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    sum:      '<path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/>',
+    mail:     '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    check:    '<path d="M20 6 9 17l-5-5"/>',
+    palette:  '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/>',
+};
+
+/* ─── v2.18: přepínač designu (nový ↔ původní v2.16) ───────────── */
+const DESIGN_KEY = 'mpredplatna-design';
+function isNd() { return document.documentElement.classList.contains('nd'); }
+function applyDesignLayout() {
+    const nd = isNd();
+    PERIOD_COLORS[0] = nd ? '#14907A' : '#6366f1';
+    // Pořadí v Přehledu: nový = KPI, platby+grafy, měsíce; původní = měsíce, grafy
+    const grid = document.getElementById('mo-grid');
+    const row  = document.querySelector('.ov-row');
+    const lbl  = document.querySelector('.sec-lbl');
+    if (nd) lbl.after(grid); else row.before(grid);
+    const b = document.getElementById('designBtn');
+    if (b) {
+        b.innerHTML = nd ? ic('palette') : '🎨';
+        b.title = nd ? 'Přepnout na původní design (v2.16)' : 'Přepnout na nový design';
+    }
+}
+function toggleDesign() {
+    const nd = !isNd();
+    document.documentElement.classList.toggle('nd', nd);
+    try { localStorage.setItem(DESIGN_KEY, nd ? 'new' : 'classic'); } catch (e) {}
+    applyDesignLayout();
+    renderCal(); renderSubs(); renderTodos();
+    if (document.getElementById('mo-det').classList.contains('on')) openDet(curDetMonth);
+    if (document.getElementById('hist-panel').classList.contains('on') && typeof curHistId !== 'undefined' && curHistId) openHistory(curHistId);
+    setSyncState(syncState);
+    showToast(nd ? 'Nový design' : 'Původní design');
+}
+function ic(name) {
+    return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+function hydrateIcons(root) {
+    (root || document).querySelectorAll('i[data-ic]').forEach(el => { el.outerHTML = ic(el.dataset.ic); });
+}
+
+/* ─── v2.17: monogramy služeb místo emoji ──────────────────────── */
+function subHue(name) {
+    let h = 0;
+    for (const ch of (name || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return h % 360;
+}
+function subInitial(name) {
+    const m = (name || '').match(/[\p{L}\p{N}]/u);
+    return m ? m[0].toUpperCase() : '?';
+}
+function subMono(s, cls) {
+    return `<span class="mono ${cls||''}" style="--h:${subHue(s.name)}">${esc(subInitial(s.name))}</span>`;
+}
 
 /* ─── Stav ─────────────────────────────────────────────────────── */
 let subs    = [];
@@ -1429,8 +1836,8 @@ function renderTodos() {
             <div class="todo-acts" id="tdact-${t.id}">
                 ${moveBtns}
                 ${starBtn}
-                <button class="todo-btn" onclick="editTodoStart('${t.id}')" title="Upravit">✏️</button>
-                <button class="todo-btn danger" onclick="deleteTodo('${t.id}')" title="Smazat">🗑</button>
+                <button class="todo-btn" onclick="editTodoStart('${t.id}')" title="Upravit" aria-label="Upravit">${isNd()?ic('edit'):'✏️'}</button>
+                <button class="todo-btn danger" onclick="deleteTodo('${t.id}')" title="Smazat" aria-label="Smazat">${isNd()?ic('trash'):'🗑'}</button>
             </div>
         </div>`;
     }
@@ -1439,7 +1846,7 @@ function renderTodos() {
     const doneEl   = document.getElementById('todo-done');
     if (activeEl) activeEl.innerHTML = active.length
         ? active.map(t => itemHtml(t, false)).join('')
-        : `<div class="todo-empty">🎯 Žádné nápady v backlogu – přidej první!</div>`;
+        : `<div class="todo-empty">${isNd()?'':'🎯 '}Žádné nápady v backlogu – přidej první!</div>`;
     if (doneEl) doneEl.innerHTML = done.length
         ? done.map(t => itemHtml(t, true)).join('')
         : `<div style="text-align:center;padding:12px;font-size:13px;color:var(--t3)">—</div>`;
@@ -1736,7 +2143,8 @@ function openHistory(id) {
     const panel = document.getElementById('hist-panel');
     panel.classList.add('on');
 
-    document.getElementById('hist-title').textContent = `${subEmoji(s)} ${s.name}`;
+    if (isNd()) document.getElementById('hist-title').innerHTML = `<span style="display:inline-flex;align-items:center;gap:10px">${subMono(s)}${esc(s.name)}</span>`;
+    else document.getElementById('hist-title').textContent = `${subEmoji(s)} ${s.name}`;
 
     const periods = buildPeriods(s);
 
@@ -1856,6 +2264,96 @@ function buildChart(data) {
     </svg>`;
 }
 
+/* ─── v2.17: nadcházející platby ─────────────────────────────────── */
+/* Vrátí seznam plateb {s, date, price} v intervalu [dnes, dnes+days], seřazený podle data. */
+function upcomingPayments(days, limitPerSub) {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const end   = new Date(today); end.setDate(end.getDate() + days);
+    const out = [];
+    let y = today.getFullYear(), m = today.getMonth() + 1;
+    while (new Date(y, m-1, 1) <= end) {
+        const inMonth = subsIn(y, m);
+        for (const s of inMonth) {
+            const lastDay = new Date(y, m, 0).getDate();
+            const d = new Date(y, m-1, Math.min(+s.paymentDay || 1, lastDay));
+            if (d < today || d > end) continue;
+            const sd = pDate(s.startDate), ed = pDate(s.endDate);
+            if (sd && d < sd) continue;
+            if (ed && d > ed) continue;
+            out.push({ s, date: d, price: priceAt(s, d) });
+        }
+        m++; if (m > 12) { m = 1; y++; }
+    }
+    out.sort((a,b) => a.date - b.date || a.s.name.localeCompare(b.s.name, 'cs'));
+    if (limitPerSub) {
+        const seen = new Set();
+        return out.filter(p => seen.has(p.s.id) ? false : (seen.add(p.s.id), true));
+    }
+    return out;
+}
+function daysUntil(d) {
+    const t = new Date(); t.setHours(0,0,0,0);
+    return Math.round((d - t) / 86400000);
+}
+function whenTxt(d) {
+    const n = daysUntil(d);
+    if (n === 0) return 'dnes';
+    if (n === 1) return 'zítra';
+    if (n < 5)   return `za ${n} dny`;
+    return `za ${n} dní`;
+}
+function fmtDay(d) { return `${d.getDate()}. ${MOS_SH[d.getMonth()]}`; }
+
+function renderOverviewTop(totYear, avg, pfx) {
+    const active = subs.filter(activeNow);
+    const moNow  = active.reduce((a,s) => a + subMoCZK(s), 0);
+    const yrNow  = active.reduce((a,s) => a + subYrCZK(s), 0);
+    const conv   = active.some(s => s.currency !== 'CZK') ? '≈ ' : '';
+    const next   = upcomingPayments(800, true)[0];
+    const inactive = subs.length - active.length;
+
+    const kpi = (icon, lbl, val, sub, cls) => `
+        <div class="kpi ${cls||''}">
+          <div class="kpi-lbl">${ic(icon)}${lbl}</div>
+          <div class="kpi-val">${val}</div>
+          <div class="kpi-sub">${sub}</div>
+        </div>`;
+    document.getElementById('ov-kpi').innerHTML =
+        kpi('wallet', 'Měsíčně (aktuálně)', conv + fmtCZK(moNow), `ročně ${conv}${fmtCZK(yrNow)}`, 'accent') +
+        kpi('sum', `Platby v roce ${curYear}`, totYear > 0 ? pfx + fmtCZK(totYear) : '–',
+            totYear > 0 ? `ø ${pfx}${fmtCZK(avg)} / měsíc` : 'žádné platby') +
+        kpi('layers', 'Aktivní předplatná', String(active.length),
+            inactive ? `+ ${inactive} ukončen${inactive===1?'é':inactive<5?'á':'ých'}` : 'vše aktivní') +
+        kpi('clock', 'Příští platba', next ? whenTxt(next.date) : '–',
+            next ? `${esc(next.s.name)} · ${fmtDay(next.date)}` : 'nic naplánováno');
+
+    const up = upcomingPayments(30, false);
+    const el = document.getElementById('ov-upcoming');
+    if (!up.length) {
+        el.innerHTML = `<div class="up-empty">V příštích 30 dnech žádné platby</div>`;
+        return;
+    }
+    const total = up.reduce((a,p) => a + toCZK(p.price, p.s.currency), 0);
+    const anyConv = up.some(p => p.s.currency !== 'CZK');
+    const rows = up.slice(0, 7).map(p => {
+        const czk = p.s.currency !== 'CZK'
+            ? `<div class="up-amt-sub">≈ ${fmtCZK(toCZK(p.price, p.s.currency))}</div>` : '';
+        const n = daysUntil(p.date);
+        const w = n <= 3 ? `<b>${whenTxt(p.date)}</b>` : whenTxt(p.date);
+        return `<div class="up-row">
+            ${subMono(p.s)}
+            <div class="up-info">
+              <div class="up-name">${esc(p.s.name)}</div>
+              <div class="up-when">${fmtDay(p.date)} · ${w}</div>
+            </div>
+            <div class="up-amt"><div class="up-amt-main">${fmtOrig(p.price, p.s.currency)}</div>${czk}</div>
+          </div>`;
+    }).join('');
+    const more = up.length > 7 ? ` <span style="color:var(--t3)">(+${up.length-7} další)</span>` : '';
+    el.innerHTML = rows + `<div class="up-foot"><span>Celkem za 30 dní${more}</span>
+        <strong>${anyConv?'≈ ':''}${fmtCZK(total)}</strong></div>`;
+}
+
 /* ─── Přehled – roční ───────────────────────────────────────────── */
 function renderCal() {
     document.getElementById('yr-lbl').textContent = curYear;
@@ -1867,25 +2365,33 @@ function renderCal() {
         const m   = idx+1;
         const ms  = subsIn(curYear, m).sort((a,b) => +a.paymentDay - +b.paymentDay);
         const isCM = curYear===cy && m===cm;
-        const show = ms.slice(0,5);
+        const nd   = isNd();
+        const show = ms.slice(0, nd ? 4 : 5);
         const more = ms.length - show.length;
 
         const items = show.map(s => {
             const p    = priceForMonth(s, curYear, m);
             const pCZK = toCZK(p, s.currency);
-            const pfxI = s.currency !== 'CZK' ? '≈\u00a0' : '';
-            return `<div class="mo-item">
+            if (!nd) {
+                const pfxI = s.currency !== 'CZK' ? '≈\u00a0' : '';
+                return `<div class="mo-item">
               <span class="mo-iico">${subEmoji(s)}</span>
               <span class="mo-iname">${esc(s.name)}</span>
               <span class="mo-ipr">${pfxI}${fmtCZK(pCZK)}</span>
+            </div>`;
+            }
+            return `<div class="mo-item">
+              <span class="mdot" style="--h:${subHue(s.name)}"></span>
+              <span class="mo-iname">${esc(s.name)}</span>
+              <span class="mo-ipr">${Math.round(pCZK).toLocaleString('cs-CZ')}</span>
             </div>`;
         }).join('');
 
         const totCZK  = ms.reduce((a,s) => a + toCZK(priceForMonth(s,curYear,m), s.currency), 0);
         const hasConv = ms.some(s => s.currency !== 'CZK');
         chartData.push(totCZK);
-
-        return `
+        const isPast = curYear < cy || (curYear === cy && m < cm);
+        if (!nd) return `
         <div class="mo-card ${isCM?'cur':''} ${!ms.length?'dim':''}" onclick="openDet(${m})">
           <div class="mo-name">${MES[idx]} ${name}</div>
           ${ms.length ? `
@@ -1896,6 +2402,18 @@ function renderCal() {
               <span>Celkem</span>
               <span>${hasConv?'≈\u00a0':''}${fmtCZK(totCZK)}</span>
             </div>` : `<div class="mo-empty">Žádné platby</div>`}
+        </div>`;
+
+        return `
+        <div class="mo-card ${isCM?'cur':''} ${isPast&&ms.length?'past':''} ${!ms.length?'dim':''}" onclick="openDet(${m})">
+          <div class="mo-head">
+            <div class="mo-name">${name}</div>
+            <div class="mo-sum">${ms.length ? (hasConv?'≈ ':'') + fmtCZK(totCZK) : '–'}</div>
+          </div>
+          ${ms.length ? `
+            <div class="mo-items">${items}</div>
+            ${more>0 ? `<div class="mo-more">+ ${more} dalš${more===1?'í':'ích'}</div>` : ''}`
+            : `<div class="mo-empty">Žádné platby</div>`}
         </div>`;
     }).join('');
 
@@ -1909,6 +2427,8 @@ function renderCal() {
     }
     const avg = totYear / 12;
     const pfx = hasConvYear ? '≈\u00a0' : '';
+    renderOverviewTop(totYear, avg, pfx);
+    // Původní design: odznaky Celkem / Průměr v hlavičce roku (v novém skryté)
     const yrEl = document.getElementById('yr-totals');
     yrEl.innerHTML = totYear > 0 ? `
         <div class="yr-badge">Celkem ${curYear}: <strong>${pfx}${fmtCZK(totYear)}</strong></div>
@@ -1946,12 +2466,12 @@ function openDet(month) {
     document.getElementById('mo-det').classList.add('on');
     const ms = subsIn(curYear, month);
     document.getElementById('det-title').textContent =
-        `${MES[month-1]} ${MOS[month-1]} ${curYear}`;
+        isNd() ? `${MOS[month-1]} ${curYear}` : `${MES[month-1]} ${MOS[month-1]} ${curYear}`;
 
     const listEl = document.getElementById('det-list');
     if (!ms.length) {
         listEl.innerHTML = `<div class="empty" style="padding:28px 16px">
-            <div style="font-size:36px;margin-bottom:10px">✅</div>
+            ${isNd() ? `<div class="empty-ico">${ic('check')}</div>` : `<div style="font-size:36px;margin-bottom:10px">✅</div>`}
             <div style="color:var(--t2)">V tomto měsíci žádné platby</div></div>`;
     } else {
         const sorted = [...ms].sort((a,b) => +a.paymentDay - +b.paymentDay);
@@ -1967,15 +2487,17 @@ function openDet(month) {
             const lnk  = s.link
                 ? `<a href="${esc(s.link)}" target="_blank" rel="noopener"
                       class="btn btn-sec btn-s" style="text-decoration:none;flex-shrink:0">
-                     Otevřít ↗</a>` : '';
+                     Otevřít ${isNd() ? '<span class="ext-ic" style="font-size:12px">↗</span>' : '↗'}</a>` : '';
             const czk  = s.currency !== 'CZK'
                 ? `<div class="det-p-czk">≈ ${fmtCZK(toCZK(p,s.currency))}</div>` : '';
             // Upozornění na změnu ceny v tomto měsíci
             const futureChanges = (s.priceChanges||[]).filter(c=>c.date&&pDate(c.date)>new Date());
             const changeNote = futureChanges.length
-                ? `<div style="font-size:11px;color:var(--t3);margin-top:2px">📈 cena od ${futureChanges[0].date}</div>` : '';
+                ? (isNd()
+                    ? `<div style="font-size:12px;color:var(--amb);margin-top:3px;display:flex;align-items:center;gap:4px">${ic('trend')} nová cena od ${futureChanges[0].date}</div>`
+                    : `<div style="font-size:11px;color:var(--t3);margin-top:2px">📈 cena od ${futureChanges[0].date}</div>`) : '';
             return `<div class="det-card">
-              <div style="font-size:27px;flex-shrink:0">${subEmoji(s)}</div>
+              ${isNd() ? subMono(s,'mono-lg') : `<div style="font-size:27px;flex-shrink:0">${subEmoji(s)}</div>`}
               <div class="det-info">
                 <div class="det-name">${esc(s.name)}</div>
                 <div class="det-meta">${ptxt}</div>${changeNote}
@@ -2038,9 +2560,9 @@ function renderSubs() {
     const el = document.getElementById('sub-list');
     if (!subs.length) {
         el.innerHTML = `<div class="empty">
-            <div class="empty-ico">💳</div>
+            <div class="empty-ico">${isNd() ? ic('wallet') : '💳'}</div>
             <div class="empty-txt">Zatím žádná předplatná. Přidej první!</div>
-            <button class="btn btn-pri" onclick="openAdd()">＋ Přidat předplatné</button>
+            <button class="btn btn-pri" onclick="openAdd()">${isNd() ? ic('plus') : '＋ '}Přidat předplatné</button>
         </div>`; return;
     }
 
@@ -2067,6 +2589,7 @@ function renderSubs() {
         return a.name.localeCompare(b.name,'cs');
     });
 
+    const nd = isNd();
     const rows = sorted.map(s => {
         const act   = activeNow(s);
         const cp    = currentPrice(s);
@@ -2082,11 +2605,13 @@ function renderSubs() {
                 ? `${s.paymentDay}. (čtvrtl.)`
                 : `${s.paymentDay}. ${MOS[+s.paymentMonth-1]}`;
         const nm = s.link
-            ? `<a class="plain" href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.name)}<span style="font-size:10px;opacity:.5;margin-left:3px">↗</span></a>`
-            : esc(s.name);
+            ? (nd ? `<a class="plain" href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.name)}<span class="ext-ic">↗</span></a>`
+                  : `<a class="plain" href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.name)}<span style="font-size:10px;opacity:.5;margin-left:3px">↗</span></a>`)
+            : (nd ? `<span class="nm-txt">${esc(s.name)}</span>` : esc(s.name));
         const futPC = (s.priceChanges||[]).filter(c=>c.date && pDate(c.date)>new Date());
         const pcBadge = futPC.length
-            ? `<span title="Zdražení od ${futPC[0].date}" style="cursor:default;margin-left:4px;font-size:12px">📈</span>` : '';
+            ? (nd ? `<span class="pc-flag" title="Změna ceny od ${futPC[0].date}">${ic('trend')}</span>`
+                  : `<span title="Zdražení od ${futPC[0].date}" style="cursor:default;margin-left:4px;font-size:12px">📈</span>`) : '';
         const pfxO = s.currency!=='CZK' ? '' : '';
         const pfxC = s.currency!=='CZK' ? '≈\u00a0' : '';
         const origSuffix = { monthly:'', quarterly:'/čtvrtl.', yearly:'/rok', biennial:'/2 roky' };
@@ -2094,11 +2619,12 @@ function renderSubs() {
             + (origSuffix[curFreq] ? `<span style="font-size:11px;color:var(--t3)">${origSuffix[curFreq]}</span>` : '');
         const od = s.startDate ? pDate(s.startDate).toLocaleDateString('cs-CZ',{day:'2-digit',month:'2-digit',year:'2-digit'}) : '';
         const doo = s.endDate  ? pDate(s.endDate).toLocaleDateString('cs-CZ',{day:'2-digit',month:'2-digit',year:'2-digit'}) : '';
-        const inact = !act ? '<span class="tag tag-off" style="font-size:10px;margin-left:4px">off</span>' : '';
+        const inact = !act ? (nd ? '<span class="tag tag-off">ukončeno</span>'
+                                 : '<span class="tag tag-off" style="font-size:10px;margin-left:4px">off</span>') : '';
         return `
         <div class="subs-row subs-grid ${act?'':'off'}">
-          <div class="sub-ico">${subEmoji(s)}</div>
-          <div class="subs-name">${nm}${pcBadge}${inact}<span class="hist-ico" onclick="openHistory('${s.id}')" title="Historie vývoje ceny">📊</span></div>
+          ${nd ? `<div class="sub-ico" style="background:none">${subMono(s)}</div>` : `<div class="sub-ico">${subEmoji(s)}</div>`}
+          <div class="subs-name">${nm}${pcBadge}${inact}<span class="hist-ico" onclick="openHistory('${s.id}')" title="Historie vývoje ceny">${nd ? ic('chart') : '📊'}</span></div>
           <div class="subs-freq"><span class="tag ${tagCl}" style="font-size:12px">${fq}</span></div>
           <div class="subs-day"  data-l="Platba">${pd}</div>
           <div class="subs-orig" data-l="Orig.">${origTxt}</div>
@@ -2107,8 +2633,10 @@ function renderSubs() {
           <div class="subs-date" data-l="Od">${od}</div>
           <div class="subs-date" data-l="Do">${doo}</div>
           <div class="subs-acts">
-            <button class="btn btn-sec btn-s btn-ico" title="Upravit" onclick="openEdit('${s.id}')">✏️</button>
-            <button class="btn btn-sec btn-s btn-ico" title="Smazat"  onclick="openDel('${s.id}')">🗑️</button>
+            ${nd ? `<button class="btn btn-ghost" title="Upravit" aria-label="Upravit" onclick="openEdit('${s.id}')">${ic('edit')}</button>
+            <button class="btn btn-ghost danger" title="Smazat" aria-label="Smazat" onclick="openDel('${s.id}')">${ic('trash')}</button>`
+            : `<button class="btn btn-sec btn-s btn-ico" title="Upravit" onclick="openEdit('${s.id}')">✏️</button>
+            <button class="btn btn-sec btn-s btn-ico" title="Smazat"  onclick="openDel('${s.id}')">🗑️</button>`}
           </div>
         </div>`;
     }).join('');
@@ -2122,8 +2650,8 @@ function renderSubs() {
         <div class="subs-th"      style="text-align:left">Orig.</div>
         <div class="subs-th sort" style="text-align:right"  onclick="setSortSubs('czk_mo')">Kč/měs${srtIco('czk_mo')}</div>
         <div class="subs-th sort" style="text-align:right"  onclick="setSortSubs('czk_yr')">Kč/rok${srtIco('czk_yr')}</div>
-        <div class="subs-th sort" style="text-align:center" onclick="setSortSubs('od')">OD${srtIco('od')}</div>
-        <div class="subs-th sort" style="text-align:center" onclick="setSortSubs('do')">DO${srtIco('do')}</div>
+        <div class="subs-th sort" style="text-align:center" onclick="setSortSubs('od')">${nd?'Od':'OD'}${srtIco('od')}</div>
+        <div class="subs-th sort" style="text-align:center" onclick="setSortSubs('do')">${nd?'Do':'DO'}${srtIco('do')}</div>
         <div></div>
       </div>
       ${rows}
@@ -2202,7 +2730,7 @@ function openEdit(id) {
     document.getElementById('modal').classList.add('on');
 }
 
-function closeModal() { document.getElementById('modal').classList.remove('on'); }
+function closeModal() { mailReturn = false; document.getElementById('modal').classList.remove('on'); }
 
 const FREQ_LABELS = { monthly:'Měsíčně', quarterly:'Čtvrtletně', yearly:'Ročně', biennial:'Každé 2 roky' };
 const MOS_FULL = ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
@@ -2272,9 +2800,11 @@ function saveSub(e) {
     };
     if (id) { const i=subs.findIndex(x=>x.id===id); if (i!==-1) subs[i]=data; }
     else subs.push(data);
+    const fromMail = mailReturn;
     saveData(); closeModal(); updateRatesInfo();
     if (curTab==='cal') renderCal(); else renderSubs();
     showToast(id ? '✓ Předplatné upraveno' : '✓ Předplatné přidáno');
+    if (fromMail) mailAfterSave();
 }
 
 /* ─── Smazat ─────────────────────────────────────────────────────── */
@@ -2302,7 +2832,7 @@ function showToast(msg) {
 
 /* ─── Klávesnice ─────────────────────────────────────────────────── */
 document.addEventListener('keydown', e => {
-    if (e.key==='Escape') { closeModal(); closeDel(); }
+    if (e.key==='Escape') { closeModal(); closeDel(); closeMail(); }
 });
 
 /* ─── End-date sync při psaní ────────────────────────────────────── */
@@ -2384,12 +2914,13 @@ let applyingRemote = false;     // brání „echo" pushi při aplikaci stažen�
 function gcfgSave()       { localStorage.setItem(GCFG_KEY, JSON.stringify(gistCfg)); }
 function localUpdatedAt() { return +localStorage.getItem(GUPD_KEY) || 0; }
 function setLocalUpdated(ts) { localStorage.setItem(GUPD_KEY, String(ts || Date.now())); }
-function syncConfigured()  { return !!(gistCfg.token && gistCfg.gistId); }
-function syncEnabled()     { return !!(gistCfg.token && gistCfg.gistId && gistCfg.enabled); }
+function syncConfigured()  { return svcActive() || !!(gistCfg.token && gistCfg.gistId); }
+function syncEnabled()     { return svcActive() || !!(gistCfg.token && gistCfg.gistId && gistCfg.enabled); }
 
 function markChanged() {
     if (applyingRemote) return;                 // změna pochází ze staženého cloudu → nepushovat zpět
     setLocalUpdated(Date.now());
+    if (svc.rev != null) { svc.dirty = true; svcSave(); }
     if (syncEnabled()) schedulePush();
 }
 
@@ -2428,9 +2959,12 @@ function setSyncState(s, err) {
     if (s === 'error') syncError = err || 'neznámá chyba';
     const btn  = document.getElementById('syncBtn');
     const icon = document.getElementById('syncIcon');
-    const st   = syncConfigured() ? s : 'off';
+    const st   = syncConfigured() || s === 'error' ? s : 'off';
     if (btn)  btn.dataset.state = st;
-    if (icon) icon.textContent = ({ syncing:'⟳', error:'⚠' })[s] || '☁';
+    if (icon) {
+        if (isNd()) icon.innerHTML = ic(({ syncing:'refresh', error:'alert' })[s] || 'cloud');
+        else icon.textContent = ({ syncing:'⟳', error:'⚠' })[s] || '☁';
+    }
     refreshSyncStatusBox();
 }
 
@@ -2441,6 +2975,7 @@ function schedulePush() {
 }
 
 async function pushNow() {
+    if (svcActive()) return svcSync().catch(() => {});
     if (!syncEnabled()) return;
     try {
         setSyncState('syncing');
@@ -2452,8 +2987,21 @@ async function pushNow() {
     } catch (e) { setSyncState('error', e.message); }
 }
 
-async function pullNow({ force = false } = {}) {
-    if (!syncConfigured()) return null;
+function applyRemote(data) {
+    applyingRemote = true;
+    if (Array.isArray(data.subs))  { subs  = data.subs;  saveData();  }
+    if (Array.isArray(data.todos)) { todos = data.todos; saveTodos(); }
+    applyingRemote = false;
+    setLocalUpdated(Number(data.updatedAt || 0) || Date.now());
+    renderCal();
+    if (typeof renderSubs  === 'function') renderSubs();
+    if (typeof renderTodos === 'function') renderTodos();
+    updateRatesInfo();
+}
+
+async function pullNow(opts) { return svcActive() ? svcSync() : gistPull(opts); }
+async function gistPull({ force = false } = {}) {
+    if (!(gistCfg.token && gistCfg.gistId)) return null;
     setSyncState('syncing');
     const g = await gistApi('GET', '/' + gistCfg.gistId);
     const f = g.files && g.files[GIST_FILE];
@@ -2463,15 +3011,7 @@ async function pullNow({ force = false } = {}) {
     const data = JSON.parse(content);
     const remoteTs = Number(data && data.updatedAt || 0);
     if (data && (force || remoteTs > localUpdatedAt())) {
-        applyingRemote = true;
-        if (Array.isArray(data.subs))  { subs  = data.subs;  saveData();  }
-        if (Array.isArray(data.todos)) { todos = data.todos; saveTodos(); }
-        applyingRemote = false;
-        setLocalUpdated(remoteTs || Date.now());
-        renderCal();
-        if (typeof renderSubs  === 'function') renderSubs();
-        if (typeof renderTodos === 'function') renderTodos();
-        updateRatesInfo();
+        applyRemote(data);
     }
     gistCfg.lastSync = Date.now(); gcfgSave();
     setSyncState('ok');
@@ -2498,6 +3038,7 @@ function openSyncModal() {
     refreshSyncGidBox();
     refreshSyncStatusBox();
     document.getElementById('syncModal').classList.add('on');
+    refreshSyncUi();
 }
 function closeSyncModal() { document.getElementById('syncModal').classList.remove('on'); }
 
@@ -2511,11 +3052,13 @@ function refreshSyncGidBox() {
 function refreshSyncStatusBox() {
     const el = document.getElementById('sync-status-box');
     if (!el) return;
-    const last = gistCfg.lastSync ? new Date(gistCfg.lastSync).toLocaleString('cs-CZ') : '—';
+    const lastTs = svcActive() ? svc.lastSync : gistCfg.lastSync;
+    const last = lastTs ? new Date(lastTs).toLocaleString('cs-CZ') : '—';
     let cls = 'off', txt;
-    if (!syncConfigured())          { cls = 'off';     txt = '⚪ Nepřipojeno. Zadej GitHub token a klikni „Vytvořit / Připojit".'; }
+    if (!syncConfigured() && syncState === 'error') { cls = 'error'; txt = '⚠ ' + esc(syncError); }
+    else if (!syncConfigured())     { cls = 'off';     txt = svc.rev != null ? '⚪ Odhlášeno. Data v tomto prohlížeči zůstávají, do cloudu se neukládají.' : '⚪ Nepřipojeno. Data jsou jen v tomto prohlížeči.'; }
     else if (syncState === 'syncing') { cls = 'syncing'; txt = '⟳ Synchronizuji…'; }
-    else if (syncState === 'error')   { cls = 'error';   txt = '⚠ Chyba: ' + syncError + '<br>Poslední úspěšný sync: ' + last; }
+    else if (syncState === 'error')   { cls = 'error';   txt = '⚠ Chyba: ' + esc(syncError) + '<br>Poslední úspěšný sync: ' + last; }
     else                              { cls = 'ok';      txt = '✓ Připojeno a synchronizováno.<br>Poslední sync: ' + last; }
     el.dataset.cls = cls;
     el.innerHTML = txt;
@@ -2567,10 +3110,623 @@ function syncDisconnect() {
     showToast('⏏ Synchronizace odpojena');
 }
 
+/* ═══ GOOGLE PŘIHLÁŠENÍ + SLUŽBA (v2.19) ═════════════════════════
+   Data drží služba na Cloudflare a vydá je jen po ověření Google účtu.
+   V prohlížeči zůstává jen relace na 30 dní, která nic jiného neumí;
+   GitHub token už potřeba není. Zápis hlídá číslo revize (rev).
+─────────────────────────────────────────────────────────────────── */
+const SVC_URL = 'https://kefa-predplatna-auth.kefalin.workers.dev';
+const GOOGLE_CLIENT_ID = '656672251942-b3pehtevnvvl2gp2tff2dfkh7o29c6b6.apps.googleusercontent.com';
+const WEB_URL = 'https://kladivoun.github.io/predplatna/';
+const SVC_KEY = 'mpredplatna-service';       // {session, expires, rev, dirty, lastSync}
+
+let svc = (() => { try { return JSON.parse(localStorage.getItem(SVC_KEY)) || {}; } catch { return {}; } })();
+function svcSave()   { localStorage.setItem(SVC_KEY, JSON.stringify(svc)); }
+function svcActive() { return !!svc.session && svc.expires > Date.now(); }
+function onWeb()     { return location.protocol === 'https:' || location.hostname === 'localhost'; }
+
+let googleReady = null;
+function loadGoogle() {
+    return googleReady ||= new Promise((ok, fail) => {
+        const el = document.createElement('script');
+        el.src = 'https://accounts.google.com/gsi/client'; el.async = true;
+        el.onload = () => {
+            google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: r => svcLogin(r.credential) });
+            ok();
+        };
+        el.onerror = () => { googleReady = null; el.remove(); fail(new Error('Google přihlášení se nepodařilo načíst.')); };
+        document.head.appendChild(el);
+    });
+}
+
+async function svcApi(method, path, body) {
+    let r;
+    try {
+        r = await fetch(SVC_URL + path, {
+            method,
+            headers: { ...(svc.session ? { Authorization: 'Bearer ' + svc.session } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+            body: body ? JSON.stringify(body) : undefined
+        });
+    } catch { throw new Error('Přihlašovací služba není dostupná.'); }
+    const out = await r.json().catch(() => ({}));
+    if (r.status === 401 && svc.session) { delete svc.session; svcSave(); refreshSyncUi(); }
+    if (!r.ok) { const e = new Error(out.error || 'Chyba služby ' + r.status); e.status = r.status; throw e; }
+    return out;
+}
+
+// Synchronizace běží vždy jen jedna, další počká
+let svcQueue = Promise.resolve();
+function svcSync() {
+    const run = svcQueue.then(async () => {
+        setSyncState('syncing');
+        try {
+            await svcReconcile();
+            svc.lastSync = Date.now(); svcSave();
+            setSyncState('ok');
+        } catch (e) { setSyncState('error', e.message); throw e; }
+    });
+    svcQueue = run.catch(() => {});
+    return run;
+}
+async function svcReconcile() {
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const remote = await svcApi('GET', '/data');
+        const hasLocal = subs.length || todos.length;
+        if (!remote.data) svc.dirty = true;                                  // cloud je prázdný → nahraj
+        else if (remote.rev !== svc.rev) {                                   // cloud změnilo jiné zařízení
+            let takeCloud;
+            if (svc.rev == null)                                             // první připojení tohoto zařízení
+                takeCloud = !hasLocal || svcSame(remote.data) || confirm('V cloudu už data jsou a liší se od tohoto zařízení.\n\nOK = načíst data z cloudu (místní se přepíšou)\nZrušit = nahrát do cloudu data z tohoto zařízení');
+            else takeCloud = !svc.dirty || remote.data.updatedAt > localUpdatedAt();
+            if (takeCloud) { applyRemote(remote.data); svc.dirty = false; }
+            else svc.dirty = true;
+        }
+        svc.rev = remote.rev; svcSave();
+        if (!svc.dirty) return;
+        if (!localUpdatedAt()) setLocalUpdated(Date.now());
+        const stamp = localUpdatedAt();
+        try {
+            svc.rev = (await svcApi('PUT', '/data', { rev: remote.rev, data: { updatedAt: stamp, subs, todos } })).rev;
+            svc.dirty = localUpdatedAt() !== stamp;                          // změna během nahrávání → ještě jednou
+            svcSave();
+            if (!svc.dirty) return;
+        } catch (e) { if (e.status !== 409) throw e; }
+    }
+    throw new Error('Data se průběžně mění na jiném zařízení, zkus to znovu.');
+}
+function svcSame(d) { return JSON.stringify([d.subs, d.todos]) === JSON.stringify([subs, todos]); }
+
+async function svcLogin(credential) {
+    try {
+        setSyncState('syncing');
+        // Naposledy dotáhni data ze starého Gistu, ať se nic neztratí
+        if (gistCfg.token && gistCfg.gistId) { try { await gistPull(); } catch (e) { console.warn('Gist:', e.message); } }
+        const r = await svcApi('POST', '/login', { credential });
+        svc.session = r.session; svc.expires = r.expires; svcSave();
+        await svcSync();
+        const hadToken = !!gistCfg.token;
+        if (hadToken) { gistCfg = {}; localStorage.removeItem(GCFG_KEY); clearTimeout(pushTimer); }
+        const b = document.getElementById('autoimport-banner'); if (b) b.remove();
+        showToast('✓ Přihlášeno a synchronizováno');
+        document.getElementById('sync-revoke').style.display = hadToken ? '' : 'none';
+    } catch (e) { setSyncState('error', e.message); showToast('❌ ' + e.message); }
+    refreshSyncUi();
+}
+async function svcLogout({ everywhere = false, wipe = false } = {}) {
+    if (wipe && !confirm('Odhlásit a odstranit data předplatných z tohoto prohlížeče?\n\nV cloudu zůstanou a po přihlášení se načtou zpět.')) return;
+    try {
+        if (wipe) await svcSync();                                           // nejdřív vše bezpečně nahrát
+        await svcApi('POST', everywhere ? '/logout-all' : '/logout');
+    } catch (e) {
+        if (wipe || everywhere) { showToast('❌ ' + e.message); return; }    // bez nahrání nic nemaž
+    }
+    delete svc.session; svcSave();
+    if (window.google) google.accounts.id.disableAutoSelect();
+    if (wipe) {
+        [SKEY, TDOKEY, GUPD_KEY, SVC_KEY, 'mpredplatna-mailskip', ...OLD_KEYS].forEach(k => localStorage.removeItem(k));
+        location.reload(); return;
+    }
+    setSyncState('off'); refreshSyncUi();
+    showToast(everywhere ? 'Odhlášeno na všech zařízeních' : 'Odhlášeno');
+}
+
+function refreshSyncUi() {
+    const on = svcActive(), show = (id, v) => { document.getElementById(id).style.display = v ? '' : 'none'; };
+    show('sync-in', on); show('sync-out', !on && onWeb()); show('sync-file', !on && !onWeb()); show('sync-legacy', !on);
+    refreshSyncStatusBox();
+    if (!on && onWeb() && document.getElementById('syncModal').classList.contains('on')) {
+        loadGoogle().then(() => {
+            const el = document.getElementById('google-btn');
+            el.innerHTML = '';
+            google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', locale: 'cs' });
+        }).catch(e => { document.getElementById('google-btn').textContent = e.message; });
+    }
+}
+// Návrat k dlouho otevřené appce: nejdřív stáhni změny z ostatních zařízení
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && svcActive() && Date.now() - (svc.lastSync || 0) > 60_000) svcSync().catch(() => {});
+});
+
+/* ═══ NÁVRHY Z MAILU (v2.19) ═════════════════════════════════════
+   Zdroj: Gmail (jen čtení, po souhlasu), vložený text nebo soubor .eml.
+   Vše se čte a vyhodnocuje jen v prohlížeči, obsah mailů nikam neodchází
+   a do aplikace se nic neuloží, dokud návrh nepotvrdíš ve formuláři.
+─────────────────────────────────────────────────────────────────── */
+// [poznávací znaky v odesílateli / předmětu / názvu, název, odkaz]
+const MAIL_SERVICES = [
+    [/netflix/, 'Netflix', 'https://www.netflix.com/account'],
+    [/spotify/, 'Spotify', 'https://www.spotify.com/account'],
+    [/youtube/, 'YouTube Premium', 'https://www.youtube.com/paid_memberships'],
+    [/anthropic|claude/, 'Claude', 'https://claude.ai/settings/billing'],
+    [/openai|chatgpt/, 'ChatGPT', 'https://chatgpt.com'],
+    [/disney/, 'Disney+', 'https://www.disneyplus.com/account'],
+    [/hbo ?max|\bhbo\b|hbomax/, 'HBO Max', 'https://www.hbomax.com'],
+    [/skyshowtime/, 'SkyShowtime', 'https://www.skyshowtime.com'],
+    [/github/, 'GitHub', 'https://github.com/settings/billing'],
+    [/microsoft|office ?365/, 'Microsoft 365', 'https://account.microsoft.com/services'],
+    [/dropbox/, 'Dropbox', 'https://www.dropbox.com/account'],
+    [/adobe/, 'Adobe', 'https://account.adobe.com'],
+    [/notion/, 'Notion', 'https://www.notion.so'],
+    [/figma/, 'Figma', 'https://www.figma.com'],
+    [/canva/, 'Canva', 'https://www.canva.com'],
+    [/lovable/, 'Lovable', 'https://lovable.dev'],
+    [/cloudflare/, 'Cloudflare', 'https://dash.cloudflare.com'],
+    [/nordvpn|nordaccount/, 'NordVPN', 'https://my.nordaccount.com'],
+    [/1password/, '1Password', 'https://my.1password.com'],
+    [/bitwarden/, 'Bitwarden', 'https://vault.bitwarden.com'],
+    [/\beset\b/, 'ESET', 'https://home.eset.com'],
+    [/audible/, 'Audible', 'https://www.audible.com'],
+    [/audioteka/, 'Audioteka', 'https://audioteka.com'],
+    [/oneplay|voyo/, 'Oneplay', 'https://www.oneplay.cz'],
+    [/strava/, 'Strava', 'https://www.strava.com'],
+    [/duolingo/, 'Duolingo', 'https://www.duolingo.com'],
+    [/linkedin/, 'LinkedIn Premium', 'https://www.linkedin.com/premium'],
+    [/playstation/, 'PlayStation Plus', 'https://www.playstation.com'],
+    [/xbox/, 'Xbox Game Pass', 'https://account.microsoft.com/services'],
+    [/nintendo/, 'Nintendo Switch Online', 'https://accounts.nintendo.com'],
+    [/wedos/, 'WEDOS', 'https://client.wedos.com'],
+    [/forpsi/, 'Forpsi', 'https://admin.forpsi.com'],
+];
+// Obchody a platební brány: v mailu je potřeba najít skutečnou položku
+const MAIL_STORES = [
+    [/apple/, 'Apple', 'https://apps.apple.com/account/subscriptions'],
+    [/google/, 'Google', 'https://play.google.com/store/account/subscriptions'],
+    [/paypal/, 'PayPal', 'https://www.paypal.com/myaccount/autopay'],
+];
+const MAIL_MONTHS = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12,
+    led:1, uno:2, bre:3, dub:4, kve:5, cervna:6, cervence:7, srp:8, zar:9, rij:10, lis:11, pro:12 };
+const MAIL_QUERY = 'newer_than:400d -in:chats {' + ['receipt','invoice','payment','subscription','renewal','renews','membership',
+    'účtenka','účtenku','faktura','fakturu','faktury','doklad','platba','platby','platbě','platbu','předplatné','předplatného',
+    'členství','vyúčtování','objednávka','objednávky','obnovení','potvrzení'].map(w => 'subject:' + w).join(' ') + '}';
+const MAIL_MAX = 300;
+
+const deburr = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const mailKey = s => deburr(s).replace(/[^a-z0-9]/g, '');
+
+/* ─── Částky a data v textu ─── */
+function mailNum(s) {
+    s = s.replace(/[\s\u00a0\u202f]/g, '');
+    const m = s.match(/^(.*?)[.,](\d{1,2})$/);
+    return m ? +(m[1].replace(/[.,]/g, '') + '.' + m[2]) : +s.replace(/[.,]/g, '');
+}
+function mailAmounts(line) {
+    const N = '(\\d{1,3}(?:[\\s\\u00a0\\u202f.,]\\d{3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)(?!\\d)';
+    const CUR = { 'kč':'CZK', czk:'CZK', '€':'EUR', eur:'EUR', $:'USD', 'us$':'USD', usd:'USD', '£':'GBP', gbp:'GBP', chf:'CHF' };
+    const out = [];
+    // Měna za číslem má přednost („1 299,00 Kč“), pak měna před číslem („$20.00“)
+    let rest = line.replace(new RegExp('(?<![\\d.,])' + N + '(?:,[-–—])?[\\s\\u00a0\\u202f]*(Kč|CZK|€|EUR|USD|GBP|£|CHF)(?![\\p{L}])', 'giu'),
+        (all, n, c) => { out.push({ price: mailNum(n), currency: CUR[c.toLowerCase()] }); return ' '; });
+    rest.replace(new RegExp('(?<![\\p{L}])(US\\$|\\$|€|£|CZK|Kč|EUR|USD|GBP|CHF)[\\s\\u00a0\\u202f]*' + N, 'giu'),
+        (all, c, n) => { out.push({ price: mailNum(n), currency: CUR[c.toLowerCase()] }); return ' '; });
+    return out.filter(a => a.price > 0 && a.price < 1e6);
+}
+function mailPrice(lines) {
+    const TOTAL = /celkem|k uhrade|uhrazen|zaplacen|castka|total|amount (paid|due|charged)|you paid|charged|strhli|naucto/;
+    const MINUS = /subtotal|mezisoucet|sleva|discount|\bdph\b|\bvat\b|\btax\b|usetr|\bsave|zustat|balance|kredit|credit|puvodni cena|zaklad dane/;
+    let best = null;
+    lines.forEach((line, i) => {
+        const clean = deburr(line).replace(/(vcetne|vc\.?|s) dph|incl(uding|\.|usive of)? (vat|tax)/g, '');
+        const prev  = i && !mailAmounts(lines[i-1]).length ? deburr(lines[i-1]) : '';
+        for (const a of mailAmounts(line)) {
+            let score = 0;
+            if (MINUS.test(clean) || (MINUS.test(prev) && !TOTAL.test(clean))) score = -4;
+            else if (TOTAL.test(clean)) score = 5;
+            else if (TOTAL.test(prev))  score = 4;
+            if (!best || score > best.score || (score === best.score && a.price > best.price)) best = { ...a, score };
+        }
+    });
+    return best;
+}
+function isoDate(y, m, d) {
+    const t = new Date(y, m-1, d);
+    return y > 2000 && t.getMonth() === m-1 && t.getDate() === d ? `${y}-${pad(m)}-${pad(d)}` : null;
+}
+function mailDate(line) {
+    const s = deburr(line);
+    let m;
+    if ((m = s.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/)))                         return isoDate(+m[1], +m[2], +m[3]);
+    if ((m = s.match(/\b(\d{1,2})\.\s?(\d{1,2})\.\s?(20\d\d)\b/)))           return isoDate(+m[3], +m[2], +m[1]);
+    const mon = w => MAIL_MONTHS[w] || MAIL_MONTHS[w.slice(0, 3)];
+    if ((m = s.match(/\b(\d{1,2})\.?\s+([a-z]{3,9})\.?,?\s+(20\d\d)\b/)) && mon(m[2])) return isoDate(+m[3], mon(m[2]), +m[1]);
+    if ((m = s.match(/\b([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(20\d\d)\b/)) && mon(m[1]))    return isoDate(+m[3], mon(m[1]), +m[2]);
+    return null;
+}
+function mailFreq(text) {
+    const s = deburr(text);
+    const n = re => (s.match(re) || []).length;
+    if (n(/(kazde|na|za) (2|dva) roky|every (2|two) years|biennial/g)) return 'biennial';
+    const c = {
+        quarterly: n(/ctvrtlet|quarterly|every (3|three) months|za 3 mesice/g),
+        yearly:    n(/\brocn[ei]|\/ ?rok|za rok|annual|yearly|per year|\/ ?(year|yr)\b|every year|12 mesicu/g),
+        monthly:   n(/mesicn[ei]|\/ ?mes|za mesic|kazdy mesic|monthly|per month|\/ ?(month|mo)\b|every month/g),
+    };
+    const top = Object.keys(c).sort((a, b) => c[b] - c[a]);
+    return c[top[0]] > c[top[1]] ? top[0] : null;       // nejednoznačné = nehádat
+}
+
+/* ─── Jeden mail → platba ─── */
+function mailSender(from) {
+    const m = String(from || '').match(/^\s*"?([^"<]*)"?\s*<([^>]+)>/);
+    return m ? { name: m[1].trim(), addr: m[2].trim() } : { name: '', addr: String(from || '').trim() };
+}
+function mailService(from, subject, text) {
+    const f = mailSender(from);
+    const domain = f.addr.split('@')[1] || '';
+    const find = (list, s) => list.find(([re]) => re.test(deburr(s)));
+    const head = `${f.name} ${domain} ${subject}`;
+    const store = find(MAIL_STORES, `${f.name} ${domain}`);
+    let hit = find(MAIL_SERVICES, store ? subject : head);
+    if (hit) return { name: hit[1], link: hit[2] };
+    if (store) {
+        // Položka = řádek s cenou bez „celkem“ (název před cenou, nebo na řádku nad ní)
+        const lines = text.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+            if (!mailAmounts(lines[i]).length || /celkem|total|soucet|\bdph\b|\bvat\b|\btax\b/.test(deburr(lines[i]))) continue;
+            const own = lines[i].replace(/[(\s]*(US\$|[$€£]|CZK|Kč)?\s*\d[\d\s.,]*.*$/iu, '').trim();
+            const item = [own, ...lines.slice(Math.max(0, i-3), i).reverse()].map(x => x.trim())
+                .find(x => /\p{L}{3}/u.test(x) && x.length < 60 && !/^(cena|price|polozka|item|obnov|renews|mesicn|monthly|rocn|yearly|datum|date|order|objednavk|doklad|document)/.test(deburr(x)));
+            if (item) {
+                hit = find(MAIL_SERVICES, item);
+                return hit ? { name: hit[1], link: store[2] } : { name: item, link: store[2] };
+            }
+        }
+        return { name: store[1], link: store[2] };
+    }
+    const viaSubject = String(subject || '').match(/(?:receipt|invoice|payment) (?:from|to) (.+?)(?:\s*[#\[(|–-]|$)/i);
+    let name = (viaSubject ? viaSubject[1] : f.name)
+        .replace(/\b(via .*|no-?reply|billing|support|team|receipts?|invoices?|fakturace|účtárna|zákaznická podpora|info)\b/giu, '')
+        .replace(/,?\s*(inc\.?|pbc|ltd\.?|llc|gmbh|s\.\s?r\.\s?o\.|a\.\s?s\.)\s*$/i, '').replace(/^[\s,.–-]+|[\s,.–-]+$/g, '');
+    if (!name && domain) {
+        const p = domain.split('.');
+        name = p[Math.max(0, p.length - 2)];
+        name = name.charAt(0).toUpperCase() + name.slice(1);
+    }
+    if (!name) {
+        hit = find([...MAIL_SERVICES, ...MAIL_STORES], text);
+        if (hit) return { name: hit[1], link: hit[2] };
+    }
+    return { name, link: null };
+}
+const MAIL_PAID  = /receipt|invoice|uctenk|faktur|danov\S* doklad|vyuctovan|payment (received|confirmation|successful|was)|platb\S* (prijat|probeh|byla|uspes)|potvrzeni (o )?(platb|objednavk|predplatn)|dekujeme za (platbu|nakup)|thank you for your (payment|purchase|subscription|order)|amount paid|you('ve)? paid|(subscription|predplatn\S*|clenstvi).{0,60}(renew|obnov|start|activ|confirm|potvrz|aktiv|prodlouz)|charged|strhli|naucto/;
+const MAIL_PROMO = /% off|\boff your\b|\bsleva|slevu|\bsave \$?\d|nabidka|\boffer|expires|black friday|newsletter|webinar|ends (tomorrow|soon|today)|zdarma|free trial/;
+const MAIL_SUB   = /predplatn|subscription|membership|clenstvi|renews|auto-?renew|obnov|\btarif|\bplan\b|mesicn[ei]|\brocn[ei]|monthly|annual|yearly|billing period|zuctovaci obdobi/;
+const MAIL_FAIL  = /payment (failed|declined|unsuccessful)|platb\S* (selhala|se nezdaril|zamitnut|neprobeh)|refund|vracen\S* pen|dobropis|credit note/;
+
+// strict = prohledávání schránky (jen jasné doklady), jinak uživatel mail vložil sám
+function parseMail({ from = '', subject = '', date = null, text = '' }, strict) {
+    const head = deburr(subject);
+    const all  = head + '\n' + deburr(text);
+    if (strict && (MAIL_PROMO.test(head) || MAIL_FAIL.test(head) || !MAIL_PAID.test(all))) return null;
+    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+    const amount = mailPrice([subject, ...lines]);
+    if (!amount && strict) return null;
+    const svc = mailService(from, subject, text);
+    let day = date;
+    if (!day) {
+        const dated = lines.map(l => [l, mailDate(l)]).filter(x => x[1] && x[1] <= todayStr());
+        day = (dated.find(([l]) => /datum|date|paid|uhraz|zaplac|vystaven/.test(deburr(l))) || dated[0] || [])[1] || null;
+    }
+    return {
+        name: svc.name, link: svc.link, price: amount ? amount.price : null, currency: amount ? amount.currency : 'CZK',
+        date: day, freq: mailFreq(subject + '\n' + text), sub: MAIL_SUB.test(all) || MAIL_SERVICES.some(s => s[1] === svc.name),
+    };
+}
+
+/* ─── Platby → návrhy ─── */
+function mailMatchSub(p) {
+    const k = mailKey(p.name);
+    if (k.length < 2) return null;
+    const svc = MAIL_SERVICES.find(s => s[1] === p.name);
+    const hits = subs.filter(s => {
+        const n = mailKey(s.name);
+        return (svc && svc[0].test(deburr(s.name))) || n === k || (n.length > 3 && k.includes(n)) || (k.length > 3 && n.includes(k));
+    });
+    return hits.find(s => activeNow(s) && s.currency === p.currency && Math.abs(currentPrice(s) - p.price) < 0.01)
+        || hits.find(activeNow) || hits[0] || null;
+}
+function buildMailSuggestions(payments, strict) {
+    const groups = new Map();
+    for (const p of payments.filter(Boolean)) {
+        const k = mailKey(p.name) || '?' + groups.size;
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(p);
+    }
+    const out = [];
+    for (const [key, list] of groups) {
+        list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const last = list[list.length - 1];
+        const days = [...new Set(list.map(p => p.date).filter(Boolean))];
+        // Skutečný odstup plateb je spolehlivější než slova v textu
+        const gaps = days.slice(1).map((d, i) => Math.round((pDate(d) - pDate(days[i])) / 864e5)).filter(g => g > 5).sort((a, b) => a - b);
+        const gap  = gaps[gaps.length >> 1];
+        const byGap = gap >= 26 && gap <= 35 ? 'monthly' : gap >= 80 && gap <= 100 ? 'quarterly'
+            : gap >= 350 && gap <= 380 ? 'yearly' : gap >= 700 && gap <= 760 ? 'biennial' : null;
+        if (strict && !byGap && !list.some(p => p.sub)) continue;       // jednorázový nákup
+        const freq = byGap || last.freq;
+        const s = { key, name: last.name, link: last.link, price: last.price, currency: last.currency, date: last.date,
+            first: days[0] || null, freq, freqSure: !!byGap, count: list.length, kind: 'new' };
+        const sub = last.name ? mailMatchSub(last) : null;
+        if (sub) {
+            s.subId = sub.id; s.subName = sub.name; s.oldPrice = currentPrice(sub);
+            s.kind = 'known';
+            if (!activeNow(sub)) { if (sub.endDate && last.date > sub.endDate) s.kind = 'ended'; }
+            else if (last.price && sub.currency === last.currency && Math.abs(s.oldPrice - last.price) >= 0.01) {
+                s.kind = 'price';
+                // Od kdy nová cena platí = první platba v souvislé řadě stejných částek
+                let i = list.length - 1;
+                while (i > 0 && list[i-1].price === last.price) i--;
+                s.since = list[i].date;
+                s.newFreq = freq && freq !== freqAt(sub, new Date()) ? freq : '';
+            }
+        }
+        out.push(s);
+    }
+    const order = { price: 0, ended: 1, new: 2, known: 3 };
+    return out.sort((a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name, 'cs'));
+}
+
+/* ─── Čtení obsahu: HTML, .eml, vložený text ─── */
+function mailHtmlToText(html) {
+    // DOMParser dokument jen rozebere: nespouští skripty ani nestahuje obrázky
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('style,script,head,title').forEach(e => e.remove());
+    doc.querySelectorAll('td,th').forEach(e => e.append(' '));
+    doc.querySelectorAll('br,p,div,tr,li,h1,h2,h3,h4,table').forEach(e => { e.before('\n'); e.append('\n'); });
+    return mailTidy(doc.body ? doc.body.textContent : '');
+}
+function mailTidy(t) {
+    return t.replace(/[\u200b-\u200f\u034f\u00ad\ufeff]/g, '').replace(/[ \t\r\u00a0\u202f]+/g, ' ').replace(/ ?\n[ \n]*/g, '\n').trim();
+}
+function mailDecode(bytes, charset) {
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch {}
+    try { return new TextDecoder(charset || 'windows-1250').decode(bytes); } catch { return new TextDecoder().decode(bytes); }
+}
+const binBytes = s => Uint8Array.from(s, c => c.charCodeAt(0) & 255);
+const qpBytes  = s => binBytes(s.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))));
+function b64Bytes(s) {
+    try { return binBytes(atob(s.replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/]/g, ''))); } catch { return new Uint8Array(); }
+}
+function mailHeaderText(v) {
+    return String(v || '').replace(/\?=\s+=\?/g, '?==?').replace(/=\?([^?]+)\?([bq])\?([^?]*)\?=/gi, (_, cs, enc, s) =>
+        mailDecode(/b/i.test(enc) ? b64Bytes(s) : qpBytes(s.replace(/_/g, ' ')), cs));
+}
+function localDay(d) { d = new Date(d); return isNaN(d) ? null : isoDate(d.getFullYear(), d.getMonth()+1, d.getDate()); }
+
+// raw = „binární“ řetězec (1 znak = 1 bajt)
+function parseEml(raw) {
+    const walk = src => {
+        const cut = src.search(/\r?\n\r?\n/);
+        const h = {};
+        (cut < 0 ? src : src.slice(0, cut)).replace(/\r?\n[ \t]+/g, ' ').split(/\r?\n/).forEach(l => {
+            const m = l.match(/^([\w-]+):\s*(.*)$/);
+            if (m) h[m[1].toLowerCase()] ??= m[2];
+        });
+        const body = cut < 0 ? '' : src.slice(cut).replace(/^\r?\n\r?\n/, '');
+        const type = h['content-type'] || 'text/plain';
+        const bnd  = type.match(/boundary="?([^";]+)"?/i);
+        const got  = { h, plain: '', html: '' };
+        if (/^multipart\//i.test(type) && bnd) {
+            for (const part of ('\n' + body).split(new RegExp('\\r?\\n--' + bnd[1].trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).slice(1)) {
+                if (part.startsWith('--')) break;
+                const p = walk(part.replace(/^[ \t]*\r?\n/, ''));
+                got.plain ||= p.plain; got.html ||= p.html;
+            }
+        } else if (/^text\/(plain|html)/i.test(type) && !/^attachment/i.test(h['content-disposition'] || '')) {
+            const enc = (h['content-transfer-encoding'] || '').toLowerCase();
+            const bytes = enc.includes('base64') ? b64Bytes(body) : enc.includes('quoted') ? qpBytes(body) : binBytes(body);
+            got[/html/i.test(type) ? 'html' : 'plain'] = mailDecode(bytes, (type.match(/charset="?([^";\s]+)/i) || [])[1]);
+        }
+        return got;
+    };
+    const m = walk(raw);
+    return { from: mailHeaderText(mailUtf(m.h.from)), subject: mailHeaderText(mailUtf(m.h.subject)), date: localDay(m.h.date), text: mailBody(m.plain, m.html) };
+}
+const mailUtf = s => mailDecode(binBytes(s || ''));
+function mailBody(plain, html) {
+    const p = mailTidy(plain || '');
+    // Textová varianta bývá osekaná; když v ní není částka, použij HTML
+    return html && !p.split('\n').some(l => mailAmounts(l).length) ? mailHtmlToText(html) : p;
+}
+function parsePasted(raw) {
+    const text = mailTidy(raw);
+    const h = re => (text.match(re) || [])[1] || '';
+    const when = h(/^(?:Datum|Date|Sent|Odesláno|Dne):\s*(.+)$/im);
+    return { from: h(/^(?:Od|From|Odesílatel):\s*(.+)$/im), subject: h(/^(?:Předmět|Subject):\s*(.+)$/im), date: when ? mailDate(when) || localDay(when) : null, text };
+}
+
+/* ─── Gmail (jen čtení; přístup platí hodinu a drží se jen v paměti stránky) ─── */
+let gmailToken = null;     // {value, expires}
+function gmailAccess() {
+    if (gmailToken && gmailToken.expires > Date.now()) return Promise.resolve(gmailToken.value);
+    return new Promise((ok, fail) => {
+        const scope = 'https://www.googleapis.com/auth/gmail.readonly';
+        google.accounts.oauth2.initTokenClient({
+            client_id: GOOGLE_CLIENT_ID, scope,
+            callback: r => {
+                if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, scope)) return fail(new Error('Google přístup ke čtení mailů nepovolil.'));
+                gmailToken = { value: r.access_token, expires: Date.now() + (r.expires_in - 60) * 1000 };
+                ok(r.access_token);
+            },
+            error_callback: e => fail(new Error(e && e.type === 'popup_failed_to_open' ? 'Prohlížeč zablokoval okno Googlu. Povol vyskakovací okna.' : 'Přihlášení ke Gmailu bylo zavřeno.')),
+        }).requestAccessToken();
+    });
+}
+async function gmailGet(token, path, retry = 2) {
+    const r = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/' + path, { headers: { Authorization: 'Bearer ' + token } });
+    if (r.ok) return r.json();
+    const msg = ((await r.json().catch(() => ({}))).error || {}).message || '';
+    if (retry && (r.status === 429 || r.status >= 500 || /rate|quota/i.test(msg))) {
+        await new Promise(f => setTimeout(f, 1500));
+        return gmailGet(token, path, retry - 1);
+    }
+    if (r.status === 401) { gmailToken = null; throw new Error('Přístup ke Gmailu vypršel, spusť hledání znovu.'); }
+    if (/has not been used|disabled/i.test(msg)) throw new Error('V Google projektu není zapnuté Gmail API (viz návod).');
+    throw new Error('Gmail odpověděl chybou ' + r.status + '.');
+}
+function gmailToMail(m) {
+    const got = { plain: '', html: '' };
+    const hdr = (p, n) => ((p.headers || []).find(h => h.name.toLowerCase() === n) || {}).value || '';
+    (function walk(p) {
+        const kind = p.mimeType === 'text/html' ? 'html' : p.mimeType === 'text/plain' ? 'plain' : null;
+        if (kind && !p.filename && p.body && p.body.data && !got[kind])
+            got[kind] = mailDecode(b64Bytes(p.body.data), (hdr(p, 'content-type').match(/charset="?([^";\s]+)/i) || [])[1]);
+        (p.parts || []).forEach(walk);
+    })(m.payload);
+    return { from: hdr(m.payload, 'from'), subject: hdr(m.payload, 'subject'), date: localDay(+m.internalDate), text: mailBody(got.plain, got.html) };
+}
+async function scanGmail() {
+    const btn = document.getElementById('mail-gmail-btn');
+    btn.disabled = true;
+    try {
+        await loadGoogle();
+        mailStatus('Čekám na povolení v okně Googlu…');
+        const token = await gmailAccess();
+        mailStatus('Hledám doklady…');
+        const ids = [];
+        let page = '';
+        do {
+            const r = await gmailGet(token, 'messages?maxResults=100&q=' + encodeURIComponent(MAIL_QUERY) + (page && '&pageToken=' + page));
+            ids.push(...(r.messages || []).map(m => m.id));
+            page = r.nextPageToken || '';
+        } while (page && ids.length < MAIL_MAX);
+        const capped = !!page;
+        const found = [];
+        let done = 0, next = 0;
+        await Promise.all(Array.from({ length: 6 }, async () => {
+            while (next < ids.length) {
+                const id = ids[next++];
+                found.push(parseMail(gmailToMail(await gmailGet(token, 'messages/' + id + '?format=full')), true));
+                mailStatus(`Čtu maily ${++done} / ${ids.length}…`);
+            }
+        }));
+        const list = buildMailSuggestions(found, true);
+        showMailSuggestions(list, `Prošel jsem ${ids.length} mailů za posledních 13 měsíců` + (capped ? ' (nejnovější, starší už ne)' : '') + '.');
+    } catch (e) { mailStatus('⚠ ' + e.message); }
+    finally { btn.disabled = false; }
+}
+
+/* ─── UI ─── */
+let mailList = [], mailInfo = '', mailReturn = false;
+function mailSkipped() { try { return JSON.parse(localStorage.getItem('mpredplatna-mailskip')) || []; } catch { return []; } }
+function mailStatus(t) { document.getElementById('mail-status').textContent = t; }
+function openMail() {
+    document.getElementById('mail-web').style.display  = onWeb() ? '' : 'none';
+    document.getElementById('mail-file').style.display = onWeb() ? 'none' : '';
+    if (onWeb()) loadGoogle().catch(() => {});          // předem, ať prohlížeč nezablokuje okno Googlu
+    document.getElementById('mailModal').classList.add('on');
+}
+function closeMail() { document.getElementById('mailModal').classList.remove('on'); }
+function readPastedMail() {
+    const ta = document.getElementById('mail-text');
+    if (!ta.value.trim()) { mailStatus('Nejdřív vlož text mailu.'); return; }
+    showMailSuggestions(buildMailSuggestions([parseMail(parsePasted(ta.value), false)], false), '');
+}
+async function readMailFiles(inp) {
+    const out = [];
+    for (const f of inp.files) {
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        if (/\.eml$/i.test(f.name)) {
+            let bin = ''; for (const b of bytes) bin += String.fromCharCode(b);
+            out.push(parseMail(parseEml(bin), false));
+        } else {
+            const t = mailDecode(bytes);
+            out.push(parseMail(parsePasted(/\.html?$/i.test(f.name) ? mailHtmlToText(t) : t), false));
+        }
+    }
+    inp.value = '';
+    if (out.length) showMailSuggestions(buildMailSuggestions(out, false), `Načteno souborů: ${out.length}.`);
+}
+function showMailSuggestions(list, info) {
+    mailList = list; mailInfo = info;
+    renderMailSuggestions();
+}
+function renderMailSuggestions() {
+    const skip = mailSkipped();
+    const vis   = mailList.filter(s => s.kind !== 'known' && !skip.includes(s.key));
+    const known = mailList.filter(s => s.kind === 'known');
+    const hidden = mailList.filter(s => s.kind !== 'known' && skip.includes(s.key)).length;
+    mailStatus([mailInfo, vis.length ? `Návrhů: ${vis.length}.` : 'Žádný nový návrh.'].filter(Boolean).join(' '));
+    const day = d => d ? pDate(d).toLocaleDateString('cs-CZ') : '';
+    document.getElementById('mail-list').innerHTML = vis.map(s => {
+        const price = s.price ? fmtOrig(s.price, s.currency) : 'cena nenalezena';
+        const fr = s.freq ? FREQ_LABELS[s.freq].toLowerCase() + (s.freqSure ? '' : ' (dle textu)') : 'frekvence neznámá';
+        const what = s.kind === 'price' ? `Změna ceny: ${fmtOrig(s.oldPrice, s.currency)} → <b>${price}</b> od ${day(s.since)}`
+            : s.kind === 'ended' ? `V appce je ukončené, ale ${day(s.date)} přišla platba <b>${price}</b>`
+            : `<b>${price}</b> · ${fr}`;
+        const seen = s.kind === 'new' ? `${s.date ? 'poslední platba ' + day(s.date) : 'datum nenalezeno'}${s.count > 1 ? ` · ${s.count}× v mailech` : ''}` : '';
+        const i = mailList.indexOf(s);
+        return `<div class="mail-item">
+            <div class="mail-body"><div class="mail-name">${esc(s.subName || s.name || 'Neznámá služba')}</div>
+            <div>${what}</div>${seen ? `<div class="sync-help" style="margin:0">${seen}</div>` : ''}</div>
+            <button class="btn btn-pri btn-s" onclick="useMail(${i})">${s.kind === 'new' ? 'Předvyplnit' : 'Otevřít'}</button>
+            <button class="btn btn-sec btn-s" onclick="skipMail(${i})" title="Tento návrh už nenabízet">Skrýt</button>
+        </div>`;
+    }).join('')
+    + (known.length ? `<div class="sync-help">Už máš v appce: ${known.map(s => esc(s.subName)).join(', ')}.</div>` : '')
+    + (hidden ? `<div class="sync-help">Skryté návrhy: ${hidden}. <a href="#" onclick="unskipMail();return false">Zobrazit znovu</a></div>` : '');
+}
+function skipMail(i) {
+    localStorage.setItem('mpredplatna-mailskip', JSON.stringify([...new Set([...mailSkipped(), mailList[i].key])]));
+    renderMailSuggestions();
+}
+function unskipMail() { localStorage.removeItem('mpredplatna-mailskip'); renderMailSuggestions(); }
+function useMail(i) {
+    const s = mailList[i];
+    closeMail();
+    if (s.kind !== 'new') {
+        openEdit(s.subId);
+        if (s.kind === 'price') addPC(s.since || todayStr(), s.price, s.newFreq);
+    } else {
+        openAdd();
+        const set = (id, v) => { document.getElementById(id).value = v; };
+        set('f-name', s.name); onNameInput();
+        set('f-price', s.price || ''); set('f-cur', s.currency);
+        set('f-freq', s.freq || 'monthly'); onFreq();
+        if (s.date) {
+            const [, m, d] = s.date.split('-').map(Number);
+            set('f-day', d);
+            updateMoOptions(s.freq || 'monthly', s.freq === 'quarterly' ? (m - 1) % 3 + 1 : m);
+        }
+        set('f-start', s.first || todayStr());
+        set('f-link', s.link || '');
+    }
+    mailReturn = true;
+}
+// Po uložení předvyplněného formuláře se vrať na zbylé návrhy (ty už přidané se přepočítají)
+function mailAfterSave() {
+    mailList.forEach(s => {
+        const sub = s.name && s.price ? mailMatchSub(s) : null;
+        if (sub && Math.abs(currentPrice(sub) - s.price) < 0.01 && activeNow(sub)) { s.kind = 'known'; s.subName = sub.name; }
+    });
+    if (mailList.some(s => s.kind !== 'known' && !mailSkipped().includes(s.key))) { renderMailSuggestions(); openMail(); }
+}
+
 /* ─── Init ───────────────────────────────────────────────────────── */
 loadData();
 loadTodos();
-document.getElementById('app-ver').textContent = `© 2026 KeCl · ${APP_VERSION}`;
+document.getElementById('app-ver').textContent = `(c) 2026 KeCl ${APP_VERSION}`;
+hydrateIcons();
+applyDesignLayout();
 renderCal();
 loadRates();
 
@@ -2578,6 +3734,8 @@ loadRates();
 if (syncEnabled()) {
     setSyncState('ok');
     pullNow().catch(e => setSyncState('error', e.message));
+} else if (svc.rev != null) {
+    setSyncState('error', 'Přihlášení vypršelo nebo ses odhlásil. Přihlas se znovu Googlem.');
 } else {
     setSyncState('off');
 }
