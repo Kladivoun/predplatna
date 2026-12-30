@@ -9,7 +9,9 @@ Služba na Cloudflare Workers drží data o předplatných a vydá je jen po ov�
 1. V [Cloudflare](https://dash.cloudflare.com/) otevři **Workers & Pages → Create application → GitHub** a vyber repozitář `predplatna`.
 2. Název musí být přesně `kefa-predplatna-auth`, kořenový adresář (root directory) `worker`, větev `main`. Pak **Save and Deploy**. Úložiště se založí samo.
 3. Ve službě otevři **Settings → Runtime variables and secrets** (ne sekci v části **Builds**), přidej `ALLOWED_EMAIL` s Google účtem, který smí k datům, zaškrtni **Secret** a dej **Deploy**.
-4. V **Settings → Build → Build watch paths** nastav `worker/*`.
+4. V **Settings → Build → Build watch paths** nastav `worker/*`, aby se služba nesestavovala při každé změně appky.
+
+Kontrola: `https://kefa-predplatna-auth.kefalin.workers.dev/data` musí bez přihlášení odpovědět „Chybí přihlášení.“
 
 ## 2. Přihlášení v appce
 
